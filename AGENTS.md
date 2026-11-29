@@ -81,6 +81,24 @@ do the hard thinking; agents do the execution. Two phases:
    `ewestudios/ewe-platform-ci:latest`, platform `linux/amd64`). A macOS pass
    is not proof of Linux compatibility.
 
+
+### The published Linux CI image
+
+- Pull `ewestudios/ewe-platform-ci:linux-amd64-musl` (digest
+  `sha256:3c9e860eb441a9503d8226b84b68251ef96ee78d328345b3605f8c4f6124a3f4`). Do not rebuild it
+  to get the same toolchains.
+- The image is `linux/amd64`. On Apple silicon, Docker or OrbStack runs it with Rosetta. A pass
+  in this image is proof for Linux only.
+- It carries the pinned Rust toolchain, the musl targets, Node, wrangler and the submodule
+  builds.
+- To use a newer submodule (`tools/llama.cpp`, `tools/whisper.cpp`, `tools/emsdk`), mount that
+  checkout over the image path, for example
+  `-v "$PWD/tools/llama.cpp:/src/tools/llama.cpp"`, and build only the crate that uses it. Do
+  not rebuild the whole image for a submodule change.
+- Rebuild the image only when a toolchain or a system package changes. Then push a new
+  `linux-amd64-musl` tag and record its digest here.
+- `musl-local` is the local alias of the same image. It is not the published name.
+
 The goal is zero warnings: `cargo check`, `cargo clippy` and the tests all
 green, with nothing printed. Do not suppress a warning with `#[allow]` or
 `#![allow]` unless it is the only option — for example, a deliberately large

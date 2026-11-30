@@ -156,10 +156,10 @@ Follow these rules when you spawn an agent:
     If files conflict, first deliver pending work, then give the worker a separate worktree.
     Review its report before assigning delivery to a new remote branch. Then merge the branch.
     The worker deletes its worktree to free disk.
-    Each worktree builds into its own cargo target directory: `<repo>/target` by
-    default, or `$CARGO_TARGET_DIR/<checkout-name>` when that variable is set.
-    `scripts/ci/ci.py` sets this automatically, so parallel worktrees do not
-    clobber one shared target directory.
+    Every worktree builds into the one shared cargo target directory:
+    `$CARGO_TARGET_DIR` when it is set, otherwise `<repo>/target`.
+    Never set another target directory. Never add a per-worktree suffix.
+    Cargo's lock makes parallel builds wait for each other.
 
 ## Core Principle
 

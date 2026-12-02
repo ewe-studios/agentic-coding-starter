@@ -68,11 +68,11 @@ codex plugin marketplace add ewe-studios/agentic-coding-starter
 codex plugin add ewe-skills@ewe-studios
 ```
 
-Start a new session and select the skill from the `$` menu.
+Start a new session and enter `$ewe-skills:lets-begin`.
 
 ### Claude Code
 
-Run these commands in a terminal.
+Run these commands from the project directory.
 
 ```sh
 claude plugin marketplace add ewe-studios/agentic-coding-starter

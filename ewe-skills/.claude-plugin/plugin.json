@@ -1,6 +1,8 @@
 {
   "name": "ewe-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Define project outcomes and write stories with letsbegin.",
-  "skills": "./skills/letsbegin/"
+  "author": {
+    "name": "Ewe Studios"
+  }
 }

@@ -59,6 +59,10 @@ Think of it as a "Constitution" for AI agents working on your project - a compre
 
 Install `ewe-skills` from the `ewe-studios` marketplace. The plugin provides the `letsbegin` skill for defining project outcomes and writing stories.
 
+Both marketplaces point to `ewe-skills/`. Each client discovers the skills in `ewe-skills/skills/`.
+Add one directory with a `SKILL.md` file for each skill you want to publish. The marketplaces need no entry for each skill.
+The `skills/letsbegin` link supports existing starter checkouts. The package contains the skill file.
+
 ### Codex
 
 Run these commands in a terminal.

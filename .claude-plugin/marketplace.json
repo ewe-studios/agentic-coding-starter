@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "ewe-skills",
-      "source": "./plugins/ewe-skills"
+      "source": "./ewe-skills"
     }
   ],
   "description": "Skills from Ewe Studios."

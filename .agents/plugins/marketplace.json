@@ -8,7 +8,7 @@
       "name": "ewe-skills",
       "source": {
         "source": "local",
-        "path": "./"
+        "path": "./ewe-skills"
       },
       "policy": {
         "installation": "AVAILABLE",

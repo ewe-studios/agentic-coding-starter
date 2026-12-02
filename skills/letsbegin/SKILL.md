@@ -95,7 +95,16 @@ Feature: Lend a tool
 ## Place research with the story
 
 Establish the goal and story scopes with the owner before inspecting code or choosing a design.
-Write each research note in Simplified Technical English. Name the subject and explain what it means for the question under study.
+Write each research note in Simplified Technical English. Start with the specific question the owner needs to answer.
+Review the note against all five requirements before sharing it.
+
+1. Clarify the question in the owner's terms. Explain why its answer matters here.
+2. Ground the explanation in evidence. Show how the relevant part of the subject works in this case.
+3. Resolve doubts that affect the answer. Use a concrete example to distinguish plausible interpretations.
+4. Close a knowledge gap. State what the evidence establishes and what still needs investigation.
+5. Support a decision. Explain why the findings support a choice, narrow the options, or justify deferring a decision.
+
+Use these requirements to judge the content. Choose headings that suit the question.
 Use factual prose for research. Reserve personal accounts for stories and Gherkin for feature files.
 Record findings under `stories/<number>-<scope>/research/`. Group findings that support the same rule or related scenarios.
 Link each finding to its source and the feature it supports. Record relevant code locations and observed results here.

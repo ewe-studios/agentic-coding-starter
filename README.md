@@ -76,7 +76,7 @@ Run these commands in a terminal.
 
 ```sh
 claude plugin marketplace add ewe-studios/agentic-coding-starter
-claude plugin install ewe-skills@ewe-studios
+claude plugin install ewe-skills@ewe-studios --scope project
 ```
 
 Start a new session and enter `/ewe-skills:letsbegin`.

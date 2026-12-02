@@ -1,0 +1,13 @@
+{
+  "name": "ewe-studios",
+  "owner": {
+    "name": "Ewe Studios"
+  },
+  "plugins": [
+    {
+      "name": "ewe-skills",
+      "source": "./plugins/ewe-skills"
+    }
+  ],
+  "description": "Skills from Ewe Studios."
+}

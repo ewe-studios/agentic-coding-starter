@@ -55,6 +55,37 @@ Think of it as a "Constitution" for AI agents working on your project - a compre
 | **`skills/`** | Reusable workflows, practices, and language standards | Read as specified by agent docs |
 | **`templates/`** | File templates and examples | Use when creating specs/features |
 
+## Install the letsbegin plugin
+
+Install `ewe-skills` from the `ewe-studios` marketplace. The plugin provides the `letsbegin` skill for defining project outcomes and writing stories.
+
+### Codex
+
+Run these commands in a terminal.
+
+```sh
+codex plugin marketplace add ewe-studios/agentic-coding-starter
+codex plugin add ewe-skills@ewe-studios
+```
+
+Start a new session and select the skill from the `$` menu.
+
+### Claude Code
+
+Run these commands in a terminal.
+
+```sh
+claude plugin marketplace add ewe-studios/agentic-coding-starter
+claude plugin install ewe-skills@ewe-studios
+```
+
+Start a new session and enter `/ewe-skills:letsbegin`.
+
+### Install from a local checkout
+
+In either marketplace add command, replace `ewe-studios/agentic-coding-starter` with the absolute path to the checkout.
+Then run the plugin install command for your client.
+
 ## 🚀 Getting Started
 
 ### For New Projects

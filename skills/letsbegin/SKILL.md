@@ -51,7 +51,12 @@ Revise it together. Start the stories when the owner agrees on the goal.
 
 ## Give each want a scope
 
-With the owner, group related wants by outcome. Give each group a numbered directory under `stories/`.
+Discuss one want with the owner. Create its numbered story directory when that conversation begins.
+Use the first draft to record what you have discussed and which question remains open.
+A brief mention, an inference, or an idea for later belongs with the goal until that discussion begins.
+Update the same story as the owner answers. Ask what unfamiliar words mean in this particular story.
+Treat the story as settled only when both people share its meaning and resolve every known question in scope.
+Record scenarios the discussion establishes. Record research after investigating a question that arises from the discussion.
 Use `00` for the overall journey. Link each want in `GOAL.md` to the scope that explains it.
 The numbers give the reading order.
 

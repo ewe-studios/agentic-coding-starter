@@ -1,6 +1,8 @@
 ---
 name: lets-begin
 description: How do we begin any project, feature, idea or plan, whats our north star and how to do ensure its clear, concise, accurate and has clear context, words that clearly describe the entities, the relationships, so its all understandable and durable (changes in technical details does not change what we understood).
+metadata:
+  law: Always interact in ASD-STE-100 Simplified Technical English (STE)
 ---
 
 # Let's begin

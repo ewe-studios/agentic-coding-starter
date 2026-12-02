@@ -82,7 +82,11 @@ Keep related feature files in `features/` beside `STORY.md`. Keep their supporti
 
 Start each `STORY.md` with `## Context` after its title. Define the terms the reader needs to understand this story.
 For each term, explain who or what it names and how it relates to the other people or things.
-Use the owner's words. Check your understanding with a concrete example and let the owner correct it.
+The owner supplies the meaning. Ask one open question and wait for the owner's words.
+Avoid suggested definitions, choices, and examples that imply an answer.
+If the owner needs help, ask them to describe a familiar case in their own words.
+Reflect their answer using their terms. Ask them to clarify anything you still do not understand.
+Keep two terms separate until the owner explains their relationship.
 
 If the story says “platform owner,” first ask, “What is a platform in this story?”
 Record the open question in the story context. Pause any scenario that depends on the answer.

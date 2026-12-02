@@ -1,4 +1,5 @@
 specifications
 specifications/*
 !.claude
+!agents
 .claude/settings.local.json

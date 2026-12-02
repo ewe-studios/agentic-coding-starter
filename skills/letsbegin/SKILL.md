@@ -55,6 +55,12 @@ With the owner, group related wants by outcome. Give each group a numbered direc
 Use `00` for the overall journey. Link each want in `GOAL.md` to the scope that explains it.
 The numbers give the reading order.
 
+## Resolve a missing story first
+
+When a question reveals a missing prerequisite, tell the owner what the current story assumes.
+Pause that story. Ask one question at a time until the owner confirms the missing outcome.
+Write the prerequisite story together. Return to the original story and check its starting conditions.
+
 ## Write the story before its features
 
 Write `stories/<number>-<scope>/STORY.md` with the owner.

@@ -12,9 +12,8 @@ last_updated: 2026-11-01
 
 ## Core Principle
 
-**Every agent reads their ./agents/[agnet-name] file which specifies skills to load.**
-
-Agents load **only what they need** to optimize context window usage.
+Read your role guide in `agents/`. Load only the skills your task requires.
+All skills belong in `ewe-skills/skills/`. Read each skill from `ewe-skills/skills/<name>/SKILL.md`.
 
 ---
 
@@ -58,7 +57,8 @@ Agents load **only what they need** to optimize context window usage.
 .agents/
 ├── AGENTS.md           # This file
 ├── agents/             # Agent documentation (read your own)
-├── skills/             # Reusable skills (load as specified by agent docs)
+├── ewe-skills/         # Shared skill package
+│   └── skills/         # One directory per skill
 └── templates/          # File templates
 
 specifications/         # Read when working on features

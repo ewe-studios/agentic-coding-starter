@@ -9,6 +9,13 @@ metadata:
 
 Help the owner explain what they want to make possible. Start with their words and their experience.
 
+## When the work is clear
+
+Keep each idea, goal, story, and scenario open until you and the owner agree on its meaning and intended outcome.
+If either person has a question that affects that understanding, record it with the item.
+Ask the owner one open question at a time. Update the item as you resolve each question together.
+Reopen an item if a later discussion reveals a gap in that understanding.
+
 ## Find the goal together
 
 Read the owner's own account first, if they have one. Ask one question at a time. Let each answer guide the next question.
@@ -55,7 +62,6 @@ Discuss one want with the owner. Create its numbered story directory when that c
 Use the first draft to record what you have discussed and which question remains open.
 A brief mention, an inference, or an idea for later belongs with the goal until that discussion begins.
 Update the same story as the owner answers. Ask what unfamiliar words mean in this particular story.
-Treat the story as settled only when both people share its meaning and resolve every known question in scope.
 Record scenarios the discussion establishes. Record research after investigating a question that arises from the discussion.
 Use `00` for the overall journey. Link each want in `GOAL.md` to the scope that explains it.
 The numbers give the reading order.

@@ -14,7 +14,7 @@ Help the owner explain what they want to make possible. Start with their words a
 Read the owner's own account first, if they have one. Ask one question at a time. Let each answer guide the next question.
 
 Start with the outcome. Who wants it? What can that person do when they achieve it?
-Use a concrete example to clarify an unfamiliar term. Ask who or what the term describes and how it relates to others.
+Ask what each term central to the story means to the owner, even when the word seems familiar.
 If two people use the same word differently, agree on its meaning before using it in a story.
 
 Write the north star in the owner's words. It describes the lasting outcome and why it matters.
@@ -78,6 +78,20 @@ The borrower changes when the owner lends the drill. The drill still belongs to 
 
 Keep related feature files in `features/` beside `STORY.md`. Keep their supporting evidence in `research/`.
 
+## Define the terms together
+
+Start each `STORY.md` with `## Context` after its title. Define the terms the reader needs to understand this story.
+For each term, explain who or what it names and how it relates to the other people or things.
+Use the owner's words. Check your understanding with a concrete example and let the owner correct it.
+
+If the story says “platform owner,” first ask, “What is a platform in this story?”
+Record the open question in the story context. Pause any scenario that depends on the answer.
+Once you agree, replace the question with the shared definition.
+
+Start each feature description with `Context:` directly below the feature title.
+Use plain sentences before any background, rule, or scenario. Include the agreed meanings the reader needs for that feature.
+When the owner clarifies a term, update the story and every feature that uses it.
+
 ## Clarify one rule at a time
 
 Ask what is true at the start, who acts, and what happens next.
@@ -94,6 +108,10 @@ Ask, “When Lee lends Jo a drill, what changes for each person?”
 ```gherkin
 Feature: Lend a tool
 
+  Context:
+    The owner is the person the tool belongs to.
+    The borrower is the person who takes the tool and agrees to return it.
+
   Rule: Lending a tool preserves ownership
 
     Scenario: Jo borrows Lee's drill
@@ -105,7 +123,7 @@ Feature: Lend a tool
 
 ## Place research with the story
 
-Establish the goal and story scopes with the owner before inspecting code or choosing a design.
+Establish the goal and story scopes with the owner before inspecting code or presenting a design.
 Write each research note in Simplified Technical English. Start with the specific question the owner needs to answer.
 Review the note against all five requirements before sharing it.
 

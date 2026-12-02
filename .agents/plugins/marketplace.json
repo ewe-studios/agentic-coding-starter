@@ -1,0 +1,20 @@
+{
+  "name": "ewe-studios",
+  "interface": {
+    "displayName": "Ewe Studios"
+  },
+  "plugins": [
+    {
+      "name": "ewe-skills",
+      "source": {
+        "source": "local",
+        "path": "./ewe-skills"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

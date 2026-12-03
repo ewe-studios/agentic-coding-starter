@@ -440,11 +440,14 @@ The agent writes the code in the selected coding standards to pass this specific
 | B3 | `establish_owner` | `establish_owner_rejects_bad_secret` | no owner authority; setup stays open |
 
 ```rust
-pub struct OwnershipSpec<D: OwnerService> {
+pub struct OwnershipSpec<D> {
     driver: D,
 }
 
-impl<D: OwnerService> OwnershipSpec<D> {
+impl<D> OwnershipSpec<D>
+where
+    D: OwnerService,
+{
     pub fn new(driver: D) -> Self {
         Self { driver }
     }

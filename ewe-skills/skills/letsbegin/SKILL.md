@@ -13,14 +13,22 @@ Help the owner explain what they want to make possible. Start with their words a
 
 Discuss each idea, goal, story, feature, and research question with the owner before you record it.
 Keep unresolved questions and possible future work in the conversation.
-Ask one open question at a time. Discuss every known question that affects the current scope.
+For unknowns, ask one open question at a time. Discuss every known question that affects the current scope.
 An item is settled when you and the owner agree on its meaning and outcome, with all known questions answered.
+
+## Confirm clear answers
+
+Always write questions in bold. Always write each suggested or default answer in bold.
+When the earlier conversation gives clear answers, group two or three related confirmations in scope.
+State that the owner may agree with or correct each suggested answer.
+Treat every suggested or default answer as provisional until the owner confirms it.
+For unknowns, ask one open question at a time. Do not lead with choices, suggestions, or a default answer.
 Record the agreed item and finish the current scope before you start the next scope.
 If new facts change a decision, discuss the change with the owner. Revise affected records when you agree again.
 
 ## Find the goal together
 
-Read the owner's own account first, if they have one. Ask one question at a time. Let each answer guide the next question.
+Read the owner's own account first, if they have one. Use the confirmation rule for clear earlier answers. Let each answer guide the next question.
 
 Start with the outcome. Who wants it? What can that person do when they achieve it?
 Ask what each term central to the story means to the owner, even when the word seems familiar.
@@ -130,7 +138,7 @@ A release shows the product state when it ships. It also shows the product capab
 ## Resolve a missing story first
 
 When a question reveals a missing prerequisite, tell the owner what the current story assumes.
-Pause that story. Ask one question at a time until the owner confirms the missing outcome.
+Pause that story. Ask one open question at a time until the owner confirms the missing outcome.
 Treat the prerequisite as part of resolving the current scope. Record the prerequisite story once it is settled.
 Return to the original story and check its starting conditions with the owner.
 

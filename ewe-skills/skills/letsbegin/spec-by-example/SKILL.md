@@ -33,6 +33,7 @@ Give it these records:
 - the owner's agreed summary of the discussion, in the owner's words;
 - the scenarios created from that discussion;
 - the laws;
+- the research summary, with what the owner said when you shared it;
 - the executable specification.
 
 The summary is the agreed `## Examples` in `STORY.md`. Write it in the owner's words, not your interpretation.
@@ -44,8 +45,10 @@ Ask it to check these points:
 3. The specification contains no test that the discussion and the scenarios do not support.
 4. Each scenario has a test, and each test proves a law.
 5. The specification tests only what the scenarios describe.
+6. The specification contains no research the owner did not see and accept.
 
 Record the result. Fix every mismatch before you hand off the feature.
+Do not record research the owner did not see. If you did not share it, say so. Never claim the owner accepted it.
 
 ## Examples
 

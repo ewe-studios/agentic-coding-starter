@@ -232,3 +232,5 @@ Link each finding to its source and the feature it supports. Record relevant cod
 Explain which unusual case the evidence supports. Verify results that affect the decision before you record them.
 Keep the story and its features focused on people, actions, and observable results.
 When earlier research exists, identify its related stories first. Move those notes when the owner asks.
+Record what you researched and what the owner said when you shared it.
+If you did not share it, state that. Never claim the owner accepted it.

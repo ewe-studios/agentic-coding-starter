@@ -92,8 +92,8 @@ Write proper, clear tests that validate both valid and invalid inputs with expli
 - Property-based testing with proptest
 - Docker and testcontainers for integration testing
 
-### 4. Async Code
-**Path**: [`async/skill.md`](async/skill.md)
+### 4. Async Code with Tokio
+**Path**: [`tokio/skill.md`](toki/skill.md)
 
 Write robust async/await code using tokio with proper non-blocking patterns. Covers:
 - Using tokio as async runtime

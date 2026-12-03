@@ -1,6 +1,6 @@
 ---
 name: lets-begin
-description: How do we begin any project, feature, idea or plan, whats our north star and how to do ensure its clear, concise, accurate and has clear context, words that clearly describe the entities, the relationships, so its all understandable and durable (changes in technical details does not change what we understood).
+description: Start a project, feature, idea, or plan. Agree on the north star and the meaning of each term with the owner. Write GOAL.md, then break each want into stories, features, and releases.
 metadata:
   law: Always interact in ASD-STE-100 Simplified Technical English (STE)
 ---
@@ -57,11 +57,75 @@ Write `GOAL.md` after you agree on the goal. Then start the first story discussi
 
 ## Give each want a scope
 
-Discuss one want with the owner. A brief mention or an inference can lead to a question in that conversation.
-Agree on what the story covers. Then create its numbered directory and write the story.
-Use `00` for the overall journey. Use the other numbers to show the reading order.
-Link each want in `GOAL.md` to its story once you write that story.
+Discuss one want with the owner. A brief mention or an inference can start a question in that conversation.
+That want becomes a story, but its content may still be unclear. Work through the story with a clear structure.
+Describe the story with its narratives, its activities, and an example.
+
+A narrative is one event in the story. It is specific, atomic, and in order.
+For example: wake up, brush the teeth, take a bath, go downstairs, cook breakfast.
+
+An activity groups the narratives that serve one higher-level purpose.
+For example: get up, get clean, prepare for the day, get to work, deliver a package.
+An activity is not a narrative.
+
+You identify an activity from its narratives, which are the atomic events.
+
+[Activity 1]
+[[Narrative] [Narrative] [Narrative]]
+
+[Activity 2]
+[[Narrative] [Narrative] [Narrative]]
+
+The narratives and the activities give the words for the story.
+Use story mapping to show which stories use an activity and its narratives.
+One story can use more than one activity. The story then shows how several parts work together.
+
+A story is the slice of work that makes the want possible.
+It uses the activities and the narratives to reach the outcome.
+The story breaks into features.
+Each feature is a part of the story that a reader can follow from start to end.
+Keep related work together in one feature. Do not make a feature for each small step.
+
+This lets you and the owner agree on what the story covers.
+It also lets you set the priority of the story.
+Then you can group stories into releases and decide what to ship first.
+
+Link each want in `GOAL.md` to its story after you write that story.
 Finish the current story scope, including its features and research, before you start the next scope.
+
+## Arrange stories into releases
+
+Put `RELEASE.md` beside `GOAL.md`.
+Write one section for each release. Give each section a number in ship order.
+The release number is not a story number.
+List the stories in the release. Add the estimate and the deadline.
+For example:
+
+```markdown
+# Releases
+
+## 01 - Foundations
+
+This release delivers the foundations. It delivers these stories.
+
+- [Story title]
+- [Story title]
+- [Story title]
+- [Story title]
+
+### Estimation
+
+The work we estimate for these stories.
+
+### Deadline
+
+The date we want this release.
+
+```
+
+Move a story to another release when its priority changes.
+Add a release when a story becomes more important.
+A release shows the product state when it ships. It also shows the product capability.
 
 ## Resolve a missing story first
 
@@ -70,9 +134,15 @@ Pause that story. Ask one question at a time until the owner confirms the missin
 Treat the prerequisite as part of resolving the current scope. Record the prerequisite story once it is settled.
 Return to the original story and check its starting conditions with the owner.
 
+## Follow the specification process
+
+Load `spec-by-example/SKILL.md` when you write the story and its features.
+It writes `STORY.md` and each feature document in the story's `features/` directory.
+
 ## Write the story before its features
 
 Record the agreed story in `stories/<number>-<scope>/STORY.md`.
+Use `00` for the overall journey. Use the other numbers to show the reading order.
 Name the story after an outcome that a person wants. Put standards that explain that outcome in the story's research.
 Link to the part of `GOAL.md` that explains the want. Name the person, their situation, and their desired outcome.
 Ask what changes for that person and what must stay true. Use their answers to define the focus.
@@ -80,7 +150,8 @@ Ask what changes for that person and what must stay true. Use their answers to d
 For example, “As a tool owner, I want to know who has my drill until I get it back.”
 The borrower changes when the owner lends the drill. The drill still belongs to the same owner.
 
-Keep related feature files in `features/` beside `STORY.md`. Keep their supporting evidence in `research/`.
+Keep each feature document in `stories/<number>-<scope>/features/`. Name each one `<number>-<feature>.md`.
+Keep their supporting evidence in `research/`.
 
 ## Define the terms together
 
@@ -100,14 +171,14 @@ Start each feature description with `Context:` directly below the feature title.
 Use plain sentences before any background, rule, or scenario. Include the agreed meanings the reader needs for that feature.
 When you agree that a definition changes, update the story and every feature that uses it.
 
-## Clarify one rule at a time
+## Clarify one law at a time
 
 Ask what is true at the start, who acts, and what happens next.
 Ask what the person can observe afterwards. Which things change? Which things must stay the same?
-Explore a second case when it helps define a limit. Review the rule with the owner.
+Explore a second case when it helps define a limit. Review the law with the owner.
 
-Write the feature after you agree on its rules and scenarios.
-Write one Gherkin rule per `.feature` file. Keep related scenarios in that file.
+Write the feature after you agree on its laws and scenarios.
+Write one Gherkin `Rule` for each law in the feature document. Keep the related scenarios in that document.
 Use `Given` for the situation, `When` for the action, and `Then` for the observable result.
 Use `And` for another condition or result. Describe the experience in language the person would use.
 
@@ -117,14 +188,12 @@ Ask, “When Lee lends Jo a drill, what changes for each person?”
 ```gherkin
 Feature: Lend a tool
 
-  Context:
-    The owner is the person the tool belongs to.
-    The borrower is the person who takes the tool and agrees to return it.
+  Background:
+    Given Lee owns a drill
 
   Rule: Lending a tool preserves ownership
 
     Scenario: Jo borrows Lee's drill
-      Given Lee owns a drill
       When Lee lends the drill to Jo
       Then Jo has the drill
       And Lee still owns it
@@ -146,7 +215,7 @@ Review the note against all five requirements before you record it.
 
 Use these requirements to judge the content. Choose headings that suit the question.
 Use factual prose for research. Reserve personal accounts for stories and Gherkin for feature files.
-Record findings under `stories/<number>-<scope>/research/`. Group findings that support the same rule or related scenarios.
+Record findings under `stories/<number>-<scope>/research/`. Group findings that support the same law or related scenarios.
 Link each finding to its source and the feature it supports. Record relevant code locations and observed results here.
 Explain which unusual case the evidence supports. Verify results that affect the decision before you record them.
 Keep the story and its features focused on people, actions, and observable results.

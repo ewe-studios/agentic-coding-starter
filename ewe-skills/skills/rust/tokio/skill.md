@@ -39,6 +39,10 @@ Read this when **writing async/await code with tokio** (not sync or tests). This
 
 **Use async for I/O-bound operations. Use sync or `spawn_blocking` for CPU-intensive work.**
 
+### DST with Tokio Guide
+
+Look into the [dst](./dest/SKILL.md) guide.
+
 ### Async/Sync Decision Guide
 
 **When to use async:**
@@ -418,26 +422,6 @@ rayon = "1.8"
 tokio-stream = "0.1"
 futures = "0.3"
 ```
-
----
-
-## Learning Log
-
-### 2026-01-28: Skill Restructuring
-
-**Issue:** Original skill had 368 lines with broken/incomplete code examples and pseudo-code mixed with Rust.
-
-**Learning:** Removed all pseudo-code, fixed broken examples, consolidated into clear patterns with working code.
-
-**New Standard:** All code examples must be valid Rust. Use comments to explain anti-patterns, not pseudo-code.
-
-### 2026-01-27: Event Loop Blocking
-
-**Issue:** Code blocking event loop by using std::fs and blocking I/O.
-
-**Learning:** Always use tokio APIs for I/O or offload blocking work to `spawn_blocking`.
-
-**Standard:** Never use `std::fs`, `std::net`, or blocking operations directly in async code.
 
 ---
 

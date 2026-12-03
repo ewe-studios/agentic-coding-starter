@@ -1,7 +1,6 @@
 ---
 name: "Rust Valtron Iterator Creation"
 description: "Guide for implementing TaskIterator and StreamIterator in Rust following Valtron's progress-driven execution model"
-approved: No
 created: 2026-04-04
 license: "MIT"
 metadata:

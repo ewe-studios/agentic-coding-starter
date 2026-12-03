@@ -7,6 +7,15 @@ There are two modes:
 1. A plain driver. The spec holds the driver.
 2. A fixture. The fixture owns the driver and adds setup and shutdown.
 
+## Dependency
+
+Add `ewe_specs` to `Cargo.toml`.
+
+```toml
+[dependencies]
+ewe_specs = "0.1.0"
+```
+
 ## The interface
 
 ```rust
@@ -35,6 +44,8 @@ Annotate the impl with `#[specification]`.
 The struct holds any `D`. The impl adds the bound it needs.
 
 ```rust
+use ewe_specs::{specification, when};
+
 pub struct OwnershipSpec<D> {
     driver: D,
 }
@@ -81,6 +92,8 @@ where
 The other scenarios follow the same shape.
 
 ### What the macro generates
+
+`ewe_specs` generates this code.
 
 ```rust
 impl<D> OwnershipSpec<D>
@@ -141,6 +154,8 @@ The spec adds the bound it needs.
 
 ### The fixture trait
 
+`ewe_specs` provides `Fixture`. This is its definition:
+
 ```rust
 pub trait Fixture {
     type Driver;
@@ -154,6 +169,8 @@ pub trait Fixture {
 ### An example fixture
 
 ```rust
+use ewe_specs::Fixture;
+
 pub struct HttpFixture {
     ctx: Ctx,
     driver: HttpOwnerDriver,
@@ -183,6 +200,8 @@ impl Fixture for HttpFixture {
 The spec borrows the fixture. The impl adds `F::Driver: OwnerService`.
 
 ```rust
+use ewe_specs::{specification, when, Fixture};
+
 pub struct OwnershipSpec<'a, F: Fixture> {
     fixture: &'a mut F,
 }
@@ -236,6 +255,8 @@ where
 The other scenarios follow the same shape.
 
 ### What the macro generates
+
+`ewe_specs` generates this code.
 
 ```rust
 impl<'a, F> OwnershipSpec<'a, F>
@@ -329,6 +350,7 @@ Each case calls `setup` before the scenario and `shutdown` after it.
 
 ## Notes
 
+- `ewe_specs` provides `#[specification]`, `#[when]`, `Fixture`, and the generated test macro.
 - The `Fixture` trait has no bound. Any type can implement it.
 - The spec adds `F::Driver: OwnerService`. The fixture stays reusable.
 - Mode 1 holds the driver. Mode 2 borrows the fixture.

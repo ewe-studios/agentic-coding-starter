@@ -18,9 +18,12 @@ This skill turns that story into these records:
 
 A feature document holds the Gherkin scenarios, the laws, the invariants, the verification evidence, and the executable specification. Confirm each detail with the owner before you record it.
 
-## Iron Rule
+## The iron rule
 
-All records contains nothing that the owner did not discuss or agree with, everything written down was something explicitly talked out with the user, the user reading it should not see something they never decided, talked or explicitly agreed on. The user must always have context and deep understanding of it.
+Every record contains only what the owner discussed and agreed.
+The owner must recognise every item in the record.
+If an item was not discussed, remove it.
+The owner must understand every item.
 
 ## Examples
 
@@ -181,14 +184,17 @@ Rules:
 
 ## Executable specifications
 
-An executable specification uses runnable scenarios to define the behaviour a user needs. Use terms from the user's work.
+An executable specification uses runnable scenarios as tests. Each scenario defines the behaviour the user needs. Use terms from the user's work.
 A driver translates each scenario step into operations on the system. Keep interface details, such as which button to click, in the driver.
 
 This scenario describes how to use a specific sign-in form. A change to the form can require changes to the scenario.
 
+Wrong specification:
+
 ```gherkin
 Scenario: A user signs in through the login form
-  Given the application is ready and "scott" is an authorized user
+  Given the application is ready
+  And "scott" is an authorized user
   When I enter "scott" into the username field
   And I enter the correct password into the password field
   And I click the "Log in" button
@@ -197,9 +203,12 @@ Scenario: A user signs in through the login form
 
 This scenario describes the access the user needs. The driver can change how the user signs in while the scenario stays the same.
 
+Correct specification:
+
 ```gherkin
 Scenario: An authorized user gets access to their accounts
-  Given the application is ready and "scott" is an authorized user
+  Given the application is ready
+  And "scott" is an authorized user
   When "scott" signs in with valid credentials
   Then "scott" can access their accounts
 ```
@@ -207,12 +216,14 @@ Scenario: An authorized user gets access to their accounts
 ### Executable specification checks
 
 - Write short, precise scenarios that a reader can understand.
+- Work from the outside in. Start with the behaviour the user needs to reach the goal.
+- A specification tests each behaviour clearly, not every variation. Use unit tests and integration tests for the larger variation checks from test-driven development (TDD).
 - State the user need, the business action, and one observable outcome.
 - Start each scenario with the system ready for use.
-- Keep tests small, simple, easy to write, and fast to run.
+- Write each scenario first. Keep it small, simple, and fast to run. It must be easy to write, read, and follow. A small scenario keeps its test small. A large scenario is a bad smell.
 - Run scenarios against the system or a simulation that represents production behaviour.
 - Use the scenarios to guide development and define when the feature is complete.
-- Keep the specification stable when the implementation changes. Update it when the user or business need changes.
+- Keep the specification stable when the implementation changes. Update it when the user or the business need changes.
 - When a scenario fails, check whether the driver mistranslates a step or the system fails to meet the specification.
 
 ### Executable specifications and unit tests
@@ -220,10 +231,10 @@ Scenario: An authorized user gets access to their accounts
 Start with behaviour-driven development (BDD). Write a failing scenario that captures a user outcome.
 Keep the scenario as a specification that runs as the system changes.
 
-Then use test-driven development (TDD). Write unit tests to guide the design and verify the code that makes the scenario pass.
+Then use test-driven development. Write unit tests to guide the design and verify the code that makes the scenario pass.
 A unit test checks a small part of the implementation. It gives fast feedback on a return value, state change, or interaction.
 
-Keep overlap where it makes a check clearer or increases confidence. Let user outcomes guide which implementation details need unit tests.
+Keep both checks when the overlap makes the result clearer or increases confidence. Let user outcomes guide which implementation details need unit tests.
 
 
 ## The STORY.md record

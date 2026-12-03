@@ -25,6 +25,21 @@ The owner must recognise every item in the record.
 If an item was not discussed, remove it.
 The owner must understand every item.
 
+## The review law
+
+After you write a feature, start a fresh agent with new context.
+Give it the scenarios, the laws, and the executable specification.
+It does not see this conversation.
+Ask it to check these points:
+
+1. The specification matches the scenarios and the laws.
+2. A required value is not optional.
+3. The specification contains no test the owner did not discuss.
+4. Each scenario has a test, and each test proves a law.
+5. The specification tests only what the scenarios describe.
+
+Record the result. Fix every mismatch before you hand off the feature.
+
 ## Examples
 
 Discuss the examples with the owner. Two values that test the same behaviour are one example. A calculator that adds 10 and 20, then 30 and 10, is one example.
@@ -216,6 +231,10 @@ Scenario: An authorized user gets access to their accounts
 ### Executable specification checks
 
 - Write short, precise scenarios that a reader can understand.
+- **Law:** Every statement is clear. The verification states the checks we run. The implementation expresses the same executable specification.
+- A type admits only the values the scenario allows. A required value is not `Option`.
+- Assess Lean and Bend for each feature. The assessment is required. Record the decision and the reason.
+- Run `cargo hack --feature-powerset` locally before you push. CI runs it as a backstop.
 - Work from the outside in. Start with the behaviour the user needs to reach the goal.
 - A specification tests each behaviour clearly, not every variation. Use unit tests and integration tests for the larger variation checks from test-driven development (TDD).
 - State the user need, the business action, and one observable outcome.
@@ -319,7 +338,10 @@ Each feature document has these sections, in this order.
 5. `Laws`: the laws that every input and every sequence must obey.
 6. `Invariants`: the laws that are true at every moment.
 7. `Verification`: the decision for each check. List the deterministic checks first. List the agentic checks last.
-8. `Implementation`: the executable specification and the expected results. Do not include the implementation.
+8. `Implementation`: the expectations and the executable specification. Show every scenario's test.
+
+State each check exactly. Do not write guidance in the feature.
+For each check, give the setup, the action, and the expected observation.
 
 Use this template.
 
@@ -443,7 +465,8 @@ The deterministic checks run first. The agentic checks run last.
 
 #### Deterministic checks
 
-**Formal proof.** Not applicable. The laws are simple state conditions, and the executable specification covers them.
+**Formal proof.** Answer this question for the feature: can Lean or Bend prove a law? Record the tool, the law, and the result. If neither applies, state why.
+For example: Not applicable. We assessed Lean and Bend. The laws are access rules that the executable specification checks.
 
 **Driver checks.** A business behaviour has one concrete interface. The interface states the expected behaviour.
 For example, the `Establish the platform owner` feature has this interface:
@@ -470,7 +493,7 @@ The `Ownership` service implements this trait. The specification calls it in pro
 The executable specification uses any implementation.
 See the [Rust example](examples/rust.md) and the [Python example](examples/python.md) for the code.
 
-**Stack tools.** `cargo check` and `cargo clippy` run locally and in CI.
+**Stack tools.** `cargo check` and `cargo clippy` run locally and in CI. Run `cargo hack check --feature-powerset` locally before you push. CI runs the same check.
 
 **Syntax tree checks.** A Tree-sitter check rejects a direct write to the owner record. It runs locally and in CI.
 
@@ -484,24 +507,25 @@ An agent checks the change after the deterministic checks pass. It checks the st
 
 ## Implementation
 
-The executable specification defines what the agent must build.
-It matches the feature, the laws, the verbs, and the entities. It states the expected result for each check.
-Each scenario takes one driver. The test runner calls every scenario with every driver.
-The agent writes the code in the selected coding standards to pass this specification. This document does not contain the implementation.
+The implementation must meet these expectations:
+
+1. Every scenario is in this feature's specification. Confirm it.
+2. Every scenario passes.
+3. Every scenario tests the verbs.
+
+The executable specification below shows every scenario and its test.
+Review it against the scenarios and the laws.
 
 ### Executable specification that proves this
 
-| Law or behaviour | Verb or entity | Executable specification | Expected result |
-|---|---|---|---|
-| I1 | `Owner` | `ownership_never_has_two_owners` | the platform has one owner at most |
-| I2 | `establish_owner` | `establish_owner_rejects_second_owner` | the call fails; the first owner keeps authority |
-| B3 | `establish_owner` | `establish_owner_rejects_bad_secret` | no owner authority; setup stays open |
-
 ```rust
+use ewe_specs::{specification, when};
+
 pub struct OwnershipSpec<D> {
     driver: D,
 }
 
+#[specification(tests = ownership_spec_tests)]
 impl<D> OwnershipSpec<D>
 where
     D: OwnerService,
@@ -516,6 +540,25 @@ where
         self.establish_owner_rejects_bad_secret();
     }
 
+    #[when]
+    pub fn ownership_never_has_two_owners(&mut self) {
+        self.driver
+            .establish_owner(
+                OwnerAddress::new("lee@example.com"),
+                SetupSecret::new(SETUP_SECRET),
+            )
+            .unwrap();
+
+        let second = self.driver.establish_owner(
+            OwnerAddress::new("jo@example.com"),
+            SetupSecret::new(SETUP_SECRET),
+        );
+
+        assert_eq!(second, Err(OwnerError::OwnerExists));
+        assert_eq!(self.driver.read_owner().email, "lee@example.com");
+    }
+
+    #[when]
     pub fn establish_owner_rejects_second_owner(&mut self) {
         self.driver
             .establish_owner(
@@ -524,21 +567,28 @@ where
             )
             .unwrap();
 
-        let result = self.driver.establish_owner(
+        let second = self.driver.establish_owner(
             OwnerAddress::new("jo@example.com"),
             SetupSecret::new(SETUP_SECRET),
         );
 
-        assert_eq!(result, Err(OwnerError::OwnerExists));
+        assert_eq!(second, Err(OwnerError::OwnerExists));
         assert_eq!(self.driver.read_owner().email, "lee@example.com");
+    }
+
+    #[when]
+    pub fn establish_owner_rejects_bad_secret(&mut self) {
+        let result = self.driver.establish_owner(
+            OwnerAddress::new("lee@example.com"),
+            SetupSecret::new("wrong-secret"),
+        );
+
+        assert_eq!(result, Err(OwnerError::BadSecret));
     }
 }
 ```
 
-The other scenarios follow the same shape.
 The full specification is in `tests/ownership_spec.rs`.
-The `run` method calls every scenario in order.
-
 For one test for each driver and scenario, see the [Rust example](examples/rust.md) and the [Python example](examples/python.md).
 ````
 

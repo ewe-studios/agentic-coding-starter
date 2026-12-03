@@ -37,7 +37,7 @@ Give it these records:
 - the executable specification.
 
 The summary is the agreed `## Examples` in `STORY.md`. Write it in the owner's words, not your interpretation.
-It does not see this conversation.
+It does not see this conversation. It does not edit the documents.
 Ask it to check these points:
 
 1. The specification matches the scenarios and the laws.
@@ -47,7 +47,8 @@ Ask it to check these points:
 5. The specification tests only what the scenarios describe.
 6. The specification contains no research the owner did not see and accept.
 
-Record the result. Fix every mismatch before you hand off the feature.
+The review agent does not edit. It reports each mismatch.
+You fix every mismatch before you hand off the feature.
 Do not record research the owner did not see. If you did not share it, say so. Never claim the owner accepted it.
 
 ## Examples

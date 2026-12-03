@@ -28,13 +28,20 @@ The owner must understand every item.
 ## The review law
 
 After you write a feature, start a fresh agent with new context.
-Give it the scenarios, the laws, and the executable specification.
+Give it these records:
+
+- the owner's agreed summary of the discussion, in the owner's words;
+- the scenarios created from that discussion;
+- the laws;
+- the executable specification.
+
+The summary is the agreed `## Examples` in `STORY.md`. Write it in the owner's words, not your interpretation.
 It does not see this conversation.
 Ask it to check these points:
 
 1. The specification matches the scenarios and the laws.
 2. A required value is not optional.
-3. The specification contains no test the owner did not discuss.
+3. The specification contains no test that the discussion and the scenarios do not support.
 4. Each scenario has a test, and each test proves a law.
 5. The specification tests only what the scenarios describe.
 
@@ -259,6 +266,7 @@ Keep both checks when the overlap makes the result clearer or increases confiden
 ## The STORY.md record
 
 Use this template for `stories/<number>-<scope>/STORY.md`.
+The `## Examples` section is the discussion record for the review law. Write it in the owner's words.
 
 ```markdown
 # Become the sole platform owner

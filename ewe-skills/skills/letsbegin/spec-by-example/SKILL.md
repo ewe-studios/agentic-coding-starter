@@ -179,6 +179,53 @@ Rules:
 - Each scenario becomes one named test. The scenario text and the test name match.
 - A driver (the code under `Given` and `When`) translates. It does not decide. A driver that hides a law moves the law out of the system.
 
+## Executable specifications
+
+An executable specification uses runnable scenarios to define the behaviour a user needs. Use terms from the user's work.
+A driver translates each scenario step into operations on the system. Keep interface details, such as which button to click, in the driver.
+
+This scenario describes how to use a specific sign-in form. A change to the form can require changes to the scenario.
+
+```gherkin
+Scenario: A user signs in through the login form
+  Given the application is ready and "scott" is an authorized user
+  When I enter "scott" into the username field
+  And I enter the correct password into the password field
+  And I click the "Log in" button
+  Then the application opens the home page
+```
+
+This scenario describes the access the user needs. The driver can change how the user signs in while the scenario stays the same.
+
+```gherkin
+Scenario: An authorized user gets access to their accounts
+  Given the application is ready and "scott" is an authorized user
+  When "scott" signs in with valid credentials
+  Then "scott" can access their accounts
+```
+
+### Executable specification checks
+
+- Write short, precise scenarios that a reader can understand.
+- State the user need, the business action, and one observable outcome.
+- Start each scenario with the system ready for use.
+- Keep tests small, simple, easy to write, and fast to run.
+- Run scenarios against the system or a simulation that represents production behaviour.
+- Use the scenarios to guide development and define when the feature is complete.
+- Keep the specification stable when the implementation changes. Update it when the user or business need changes.
+- When a scenario fails, check whether the driver mistranslates a step or the system fails to meet the specification.
+
+### Executable specifications and unit tests
+
+Start with behaviour-driven development (BDD). Write a failing scenario that captures a user outcome.
+Keep the scenario as a specification that runs as the system changes.
+
+Then use test-driven development (TDD). Write unit tests to guide the design and verify the code that makes the scenario pass.
+A unit test checks a small part of the implementation. It gives fast feedback on a return value, state change, or interaction.
+
+Keep overlap where it makes a check clearer or increases confidence. Let user outcomes guide which implementation details need unit tests.
+
+
 ## The STORY.md record
 
 Use this template for `stories/<number>-<scope>/STORY.md`.

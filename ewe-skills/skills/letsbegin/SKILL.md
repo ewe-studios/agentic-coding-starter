@@ -202,7 +202,11 @@ Feature: Lend a tool
 ## Place research with the story
 
 Agree on the goal and the focus of the current story before you inspect code or present a design.
-Investigate questions from the current discussion. Discuss the findings with the owner and resolve questions that affect the decision.
+Investigate the question from the current discussion. Share the findings with the owner in conversation before writing the research note.
+Explain what you needed to learn, what the evidence shows, and why it matters for this story.
+Use a concrete example from the story to show which outcome or decision the finding affects.
+Ask how the owner understands the finding and its effect. Discuss any doubts or corrections one at a time.
+Wait until the owner confirms the shared understanding and decision. Then record the research and update the affected story and features.
 Write the research note after you agree on what the evidence establishes and which decision it supports.
 Write the note in Simplified Technical English. Start with the specific question the owner needs to answer.
 Review the note against all five requirements before you record it.

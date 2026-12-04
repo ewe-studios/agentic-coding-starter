@@ -61,6 +61,7 @@ All skills belong in `ewe-skills/skills/`. Read each skill from `ewe-skills/skil
 │   └── skills/         # One directory per skill
 └── templates/          # File templates
 
-specifications/         # Read when working on features
+.workbenches/           # Workbenches: WORKBENCH.md, stories, tasks, checks, tools
+specifications/         # Legacy specifications. Move one only when the owner touches it.
 documentation/          # Read for modules you're changing
 ```

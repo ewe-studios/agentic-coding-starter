@@ -1,6 +1,6 @@
 {
   "name": "ewe-skills",
-  "version": "1.1.0",
-  "description": "Define project outcomes and write stories with letsbegin.",
+  "version": "2.0.0",
+  "description": "Run a workbench. Coordinate tasks, stories, and checks with letsbegin.",
   "skills": "./skills/"
 }

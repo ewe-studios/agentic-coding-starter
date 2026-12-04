@@ -312,8 +312,8 @@ The `## Examples` section is the discussion record for the review law. Write it 
 
 ## Product goals
 
-- [First-time setup](../../GOAL.md#first-time-setup)
-- [Separate sign-in and administration apps](../../GOAL.md#separate-apps)
+- `../../GOAL.md#first-time-setup`
+- `../../GOAL.md#separate-apps`
 
 ## Context
 
@@ -369,10 +369,21 @@ Name the aggregate that works across several entities.
 The platform establishes my ownership and closes first-time setup together.
 I can manage the platform without a shop account. The platform still has no shops.
 
+## Checks
+
+| Order | Check | Trigger | Purpose |
+| --- | --- | --- | --- |
+| 01 | research-approval | during writing | Every research note has the owner's approval. |
+| 02 | <feature-check> | after each feature | <the behaviour the check proves> |
+| 03 | <story-check> | after the story | <the outcome the check proves> |
+
 ## Authority and boundaries
 
 The things I own and the things I do not own.
 ```
+
+List the checks in numeric order. State the trigger for each one: `during writing`, `after each feature`, or `after the story`.
+Create each check directory under `stories/<number>-<scope>/checks/` with a `check.md` and the scripts it needs.
 
 ## The feature document
 

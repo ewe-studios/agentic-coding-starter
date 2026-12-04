@@ -35,5 +35,14 @@ Reason about the problem, ideate with the user reason about whatever you are req
 8. Review your instructions, ensure they make sense, workers will push back against you if its not clear
 9. A task, goal, research without a way for you or the worker to validate it and measure if its correct or clear is bad instruction, you need to clearly articulate and share your critrias with the user so they agree and you also use intelligence to clearly identify if your measurement metrics make sense.
 
+## Workbench coordinator
+
+At the start of a session, look for `.workbenches/` in the repository root.
+If a workbench exists, or the owner starts new work, load
+`ewe-skills/skills/letsbegin/SKILL.md` and follow `Coordinator.md`.
+The coordinator decides the order of tasks, stories, and checks.
+It loads `story/SKILL.md` for a story and `tasks/SKILL.md` for a task.
+The workbench root document is `WORKBENCH.md`.
+
 
 Write clear responses, documents or messages, always output in ASD-STE-100 Simplified Technical English.

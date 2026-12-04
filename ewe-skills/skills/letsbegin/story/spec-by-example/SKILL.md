@@ -528,6 +528,7 @@ The driver waits for the concluding event, not for the send.
 - Our Specifications may include technical details that are relevant to the problem but never the details of the solution, they help  us precisely talk about the user, their outcomes and the behaviour that makes that possible in the system.
 - Write each scenario first. Keep it small, simple, and fast to run. It must be easy to write, read, and follow. A small scenario keeps its test small. A large scenario is a bad smell.
 - Run scenarios against the real system. Stub only the systems outside its boundary.
+- Never discard a result. `let _ =` around a step hides a failure. Assert the result or handle the error.
 - Use the scenarios to guide development and define when the feature is complete.
 - Ensure your scenarios cover both positive and negative parts 
 - Ensure they generally tests for a specific outcome, its rare to test different outcomes together infact its discoverage because single outcomes means generally there is one reason to fail.
@@ -700,7 +701,7 @@ Each feature document has these sections, in this order.
 6. `Invariants`: the laws that are true at every moment.
 7. `Verification`: the decision for each check. List the deterministic checks first. List the agentic checks last.
 8. `Code layout`: where the production code and the test code live.
-9. `Implementation`: the expectations and the executable specification. Show every scenario's test.
+9. `Implementation`: the expectations and the executable specification. Show every scenario's test. The template below shows two scenarios as the pattern; repeat it for each scenario.
 
 State each check exactly. Do not write guidance in the feature.
 For each check, give the setup, the action, and the expected observation.

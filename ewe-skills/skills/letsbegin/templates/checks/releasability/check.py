@@ -39,6 +39,10 @@ CODE_PATTERNS = [
     ),
 ]
 
+TEST_ONLY_PATTERNS = [
+    (re.compile(r"let\s*_?\s*=\s*self\."), "a discarded result in a test"),
+]
+
 CI_PATTERN = re.compile(
     r"continue-on-error:\s*true|--skip\b|--ignore=|-k\s+[\"']not"
 )
@@ -82,7 +86,10 @@ def main(argv: list[str]) -> int:
         if any(part in SKIP_DIRECTORIES for part in path.parts):
             continue
         if path.suffix in CODE_SUFFIXES:
-            problems.extend(scan(path, CODE_PATTERNS))
+            patterns = list(CODE_PATTERNS)
+            if "tests" in path.parts:
+                patterns.extend(TEST_ONLY_PATTERNS)
+            problems.extend(scan(path, patterns))
         elif path.suffix in {".yml", ".yaml"} and ".github" in path.parts:
             problems.extend(scan(path, [(CI_PATTERN, "a CI test exclusion")]))
 

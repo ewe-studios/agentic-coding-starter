@@ -52,6 +52,8 @@ python3 .workbenches/<name>/checks/09-releasability/check.py <repo>
 - `a CI test exclusion`: remove the filter. Run the test.
 - `continue-on-error`: remove it. A failing test fails the job.
 - `a commented-out test`: delete the comment or restore the test.
+- `a discarded result in a test`: assert the result or handle the error. Do not
+  use `let _ =` around a step.
 
 Do not remove a test to make this check pass.
 

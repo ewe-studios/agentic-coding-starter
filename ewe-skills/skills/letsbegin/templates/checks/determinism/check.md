@@ -21,6 +21,32 @@ pass twice against the same system. Tests must pass in parallel.
 The claim that the feature specification passes on its own data, twice, and in
 parallel.
 
+## Limitation
+
+The two `cargo test` runs start a new process. For a long-lived or remote system,
+both runs use the same system. For an in-process driver, each run starts a new
+system, so the second run proves only that a fresh system passes.
+
+The parallel run always exercises shared process state.
+
+For an in-process driver, add a same-process repeat test. It runs the
+specification twice against one shared system:
+
+```rust
+#[test]
+fn specification_passes_twice_on_one_system() {
+    let system = Arc::new(Mutex::new(AcmeState::new()));
+    let mut first = OwnershipSpec::new(SharedDriver::new(system.clone()));
+    first.run();
+    let mut second = OwnershipSpec::new(SharedDriver::new(system));
+    second.run();
+}
+```
+
+`run` is the method that `#[specification]` generates. The driver shares the
+system. Adapt the state and the driver to the feature. Alternatively, run this
+check against the deployment.
+
 ## Prerequisites
 
 - The feature has a locked executable specification.

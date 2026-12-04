@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Run the feature specification twice, then in parallel.
+# For an in-process driver, add a same-process repeat test. See check.md.
 # Usage: check.sh <crate> <test-target> [tests-directory]
 set -euo pipefail
 

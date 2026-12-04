@@ -69,7 +69,7 @@ Add each nested skill directory to the Claude `skills` list so it shows up in bo
 Run these commands in a terminal.
 
 ```sh
-codex plugin marketplace add ewe-studios/agentic-coding-starter
+codex plugin marketplace add ewe-studios/ewe-skills
 codex plugin add ewe-skills@ewe-studios
 ```
 
@@ -80,7 +80,7 @@ Start a new session and enter `$ewe-skills:lets-begin`.
 Run these commands from the project directory.
 
 ```sh
-claude plugin marketplace add ewe-studios/agentic-coding-starter
+claude plugin marketplace add ewe-studios/ewe-skills
 claude plugin install ewe-skills@ewe-studios --scope project
 ```
 
@@ -88,7 +88,7 @@ Start a new session and enter `/ewe-skills:letsbegin`.
 
 ### Install from a local checkout
 
-In either marketplace add command, replace `ewe-studios/agentic-coding-starter` with the absolute path to the checkout.
+In either marketplace add command, replace `ewe-studios/ewe-skills` with the absolute path to the checkout.
 Then run the plugin install command for your client.
 
 ## 🚀 Getting Started
@@ -100,7 +100,7 @@ You can bootstrap a new project with this framework in minutes:
 1. **Clone the starter repository as your `.agents` directory:**
    ```bash
    cd your-project-root
-   git clone https://github.com/ewe-studios/agentic-coding-starter .agents
+   git clone https://github.com/ewe-studios/ewe-skills .agents
    ```
 
 2. **Remove the `.agents/.git` directory to make it part of your repository:**
@@ -150,7 +150,7 @@ If you already have an `.agents` directory, you can update it:
 mv .agents .agents.backup
 
 # Clone the latest framework
-git clone https://github.com/ewe-studios/agentic-coding-starter .agents
+git clone https://github.com/ewe-studios/ewe-skills .agents
 rm -rf .agents/.git
 
 # Merge your specifications and customizations
@@ -308,7 +308,7 @@ The framework is open source and welcomes contributions:
 3. **Submit Pull Requests**: Improvements welcome!
 4. **Share Learning Logs**: Help others avoid common mistakes
 
-Repository: https://github.com/ewe-studios/agentic-coding-starter
+Repository: https://github.com/ewe-studios/ewe-skills
 
 ## 🆘 Troubleshooting
 
@@ -361,7 +361,7 @@ Developed by [Ewe Studios](https://github.com/ewe-studios) for consistent, high-
 
 **Version**: 7.2.0
 **Last Updated**: 2026-12-04
-**Repository**: https://github.com/ewe-studios/agentic-coding-starter
+**Repository**: https://github.com/ewe-studios/ewe-skills
 
 ---
 

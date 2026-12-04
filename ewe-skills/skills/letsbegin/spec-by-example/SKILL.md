@@ -242,6 +242,7 @@ Scenario: An authorized user gets access to their accounts
 ### Executable specification checks
 
 - Write short, precise scenarios that a reader can understand.
+- Always write from the perspective of the user of the system.
 - **Law:** Every statement is clear. The verification states the checks we run. The implementation expresses the same executable specification.
 - A type admits only the values the scenario allows. A required value is not `Option`.
 - Assess Lean and Bend for each feature. The assessment is required. Record the decision and the reason.
@@ -250,11 +251,45 @@ Scenario: An authorized user gets access to their accounts
 - A specification tests each behaviour clearly, not every variation. Use unit tests and integration tests for the larger variation checks from test-driven development (TDD).
 - State the user need, the business action, and one observable outcome.
 - Start each scenario with the system ready for use.
+- Our Specifications may include technical details that are relevant to the problem but never the details of the solution, they help  us precisely talk about the user, their outcomes and the behaviour that makes that possible in the system.
 - Write each scenario first. Keep it small, simple, and fast to run. It must be easy to write, read, and follow. A small scenario keeps its test small. A large scenario is a bad smell.
 - Run scenarios against the system or a simulation that represents production behaviour.
 - Use the scenarios to guide development and define when the feature is complete.
+- Ensure your scenarios cover both positive and negative parts 
+- Ensure they generally tests for a specific outcome, its rare to test different outcomes together infact its discoverage because single outcomes means generally there is one reason to fail.
+- Stories should never be overly precise, the examples of the stories are where precision lies and lets us see the story more clearly and refine it more properly.
+- Stories should never have implementation details in them
 - Keep the specification stable when the implementation changes. Update it when the user or the business need changes.
 - When a scenario fails, check whether the driver mistranslates a step or the system fails to meet the specification.
+
+An important thing we must keep in mind always:
+
+We use our Executable Specifications to guide our development, since they define the outcomes that our users want, when our specifications are met our user needs are met, so we are done. There may be other things that we, as software professionals, want to add: cross-cutting concerns like meeting our user’s needs while remaining secure and resilient, and we should include these into our work. We shouldn’t rely on every last detail of this being in the requirements or in our specifications though. That is part of our professional duty and responsibility.
+
+The specifications are obviously not enough alone. We need the software that does what they specify too.
+
+If all tests pass, and “all tests” includes “all specifications” then we could imagine this being the same as the correct answer, but the correct answer is a better, more accurate, explanation, and being pedantic, “all tests passing” is not the same as “there are no bugs”, there may be lots of bugs for things that our tests don’t test.
+
+So we must always use a combination of tests (unit, integration, acceptance tests via our executable specification) and any other tooling to ensure our systems meet the goals across both the user and our facet such as:
+
+- Code Quality
+- Proper structure
+- Thin Interfaces, Fat Implementation where interfaces are small and exact with details hidden behind implementations and abstractions
+- Correct Boundaries and Adapters.
+
+
+### Executable specifications as part of Acceptance testing
+
+The primary goals of Acceptance Testing are:
+
+- To specify our system: to define the functional needs in a way that is clear to everyone involved in its creation.
+- To defend the system from changes that stop it meeting its specification.
+
+So our Executable Specifications define our development goals with the specified feature being developed, and then, later, we use those same specifications to validate that our behavioural goals continue to be met as the system is changed to meet the needs of other, newer, features.
+
+Our specifications don’t “prove” that our system is correct, though they do increase our confidence that it is. They are best thought of as a falsification mechanism, rather than proof. They do their job when our spec is NOT met, and our test fails (including ensuring if done well that we meet regulatory compliance when correctly specified).
+
+Coverage is not the aim here, if we do our jobs well, we will get great test coverage as a side-effect of how we work, but our aim is to specify what we want more clearly.
 
 ### Executable specifications and unit tests
 

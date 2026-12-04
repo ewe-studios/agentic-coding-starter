@@ -4,6 +4,21 @@ This file contains the version history for the `.agents/` directory.
 
 ---
 
+## 2026-12-04 - Scenario DSL
+
+**Skills:** letsbegin (story, spec-by-example)
+
+**WHAT:** Each executable specification test is a `#[scenario]`, not a `#[when]`.
+The annotation marks the whole scenario. The method body holds the Given, When, and Then calls.
+The story and spec-by-example skills now state the Gherkin roles (context versus trigger), ban
+fixed values that are not the behaviour, and show the scenario DSL. The local DSL is preferred.
+The shared DSL and the spec methods are the alternatives.
+The scenario-parity check matches `#[scenario]`.
+
+**CHANGED:** `ewe_specs` 0.2.0 renames `#[when]` to `#[scenario]`.
+
+---
+
 ## 2026-12-04 - Skills Map
 
 **Skills:** letsbegin (coordinator)

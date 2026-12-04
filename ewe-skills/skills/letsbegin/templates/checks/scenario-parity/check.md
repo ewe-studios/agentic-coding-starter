@@ -20,7 +20,7 @@ The claim that every scenario in the story runs as a test.
 ## Prerequisites
 
 - The feature documents and their executable specifications exist.
-- Each test is a Rust `#[when]` function or a Python `test_*` function in the same file.
+- Each test is a Rust `#[scenario]` function or a Python `test_*` function in the same file.
 
 ## Commands
 

@@ -2,7 +2,7 @@
 """Check that every Gherkin scenario has a test with the same name.
 
 The check reads each feature Markdown file. It compares the scenario names with
-the Rust `#[when]` functions or the Python `test_*` functions in the same file.
+the Rust `#[scenario]` functions or the Python `test_*` functions in the same file.
 It reports a scenario without a test and a test without a scenario.
 """
 
@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 SCENARIO = re.compile(r"^\s*Scenario:\s*(.+)$", re.MULTILINE)
-RUST_TEST = re.compile(r"#\[when\]\s*\n\s*pub fn ([a-z0-9_]+)\s*\(", re.MULTILINE)
+RUST_TEST = re.compile(r"#\[scenario\]\s*\n\s*pub fn ([a-z0-9_]+)\s*\(", re.MULTILINE)
 PY_TEST = re.compile(r"^\s*def (test_[a-z0-9_]+)\s*\(", re.MULTILINE)
 CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 STOP = {

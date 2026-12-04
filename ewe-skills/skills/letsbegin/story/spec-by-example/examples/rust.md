@@ -39,12 +39,12 @@ pub trait OwnerService {
 
 ### The specification
 
-Write each scenario as a normal method. Annotate it with `#[when]`.
+Write each scenario as a normal method. Annotate it with `#[scenario]`.
 Annotate the impl with `#[specification]`.
 The struct holds any `D`. The impl adds the bound it needs.
 
 ```rust
-use ewe_specs::{specification, when};
+use ewe_specs::{specification, scenario};
 
 pub struct OwnershipSpec<D> {
     driver: D,
@@ -59,7 +59,7 @@ where
         Self { driver }
     }
 
-    #[when]
+    #[scenario]
     pub fn establish_owner_rejects_second_owner(&mut self) {
         self.driver
             .establish_owner(
@@ -77,12 +77,12 @@ where
         assert_eq!(self.driver.read_owner().email, "lee@example.com");
     }
 
-    #[when]
+    #[scenario]
     pub fn establish_owner_rejects_bad_secret(&mut self) {
         // ...
     }
 
-    #[when]
+    #[scenario]
     pub fn ownership_never_has_two_owners(&mut self) {
         // ...
     }
@@ -200,7 +200,7 @@ impl Fixture for HttpFixture {
 The spec borrows the fixture. The impl adds `F::Driver: OwnerService`.
 
 ```rust
-use ewe_specs::{specification, when, Fixture};
+use ewe_specs::{specification, scenario, Fixture};
 
 pub struct OwnershipSpec<'a, F: Fixture> {
     fixture: &'a mut F,
@@ -220,7 +220,7 @@ where
         self.fixture.driver()
     }
 
-    #[when]
+    #[scenario]
     pub fn establish_owner_rejects_second_owner(&mut self) {
         let driver = self.driver();
 
@@ -240,12 +240,12 @@ where
         assert_eq!(driver.read_owner().email, "lee@example.com");
     }
 
-    #[when]
+    #[scenario]
     pub fn establish_owner_rejects_bad_secret(&mut self) {
         // ...
     }
 
-    #[when]
+    #[scenario]
     pub fn ownership_never_has_two_owners(&mut self) {
         // ...
     }
@@ -350,7 +350,7 @@ Each case calls `setup` before the scenario and `shutdown` after it.
 
 ## Notes
 
-- `ewe_specs` provides `#[specification]`, `#[when]`, `Fixture`, and the generated test macro.
+- `ewe_specs` provides `#[specification]`, `#[scenario]`, `Fixture`, and the generated test macro.
 - The `Fixture` trait has no bound. Any type can implement it.
 - The spec adds `F::Driver: OwnerService`. The fixture stays reusable.
 - Mode 1 holds the driver. Mode 2 borrows the fixture.

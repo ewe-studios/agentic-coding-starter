@@ -200,11 +200,18 @@ Rules:
 
 - One scenario checks one behaviour. Its name is the behaviour.
 - Use one Gherkin `Rule` for each law. Put the scenarios for that law under the rule.
-- `Given` is state. `When` is one action. `Then` is what an outside observer sees. Use `And` for another condition or result.
+  Use the law statement in the `Rule` line. The `Laws` table holds the law ID; do not repeat it.
+- `Given` is the context before the trigger. `When` is the trigger. `Then` is what an outside observer sees.
+  A step can change state in either block. Choose by the scenario's purpose, not by whether the step changes state.
+  Put the action under test in `When`. If a step is only a precondition, prefer `Given`.
+  Keep one trigger block. The `Then` observes the result of that block and never repeats the action.
+- Name the role of a value when the value is not the behaviour: "the configured owner address", "the correct secret", "an incorrect secret".
+  The test or the DSL chooses the concrete value.
+  Use a literal when the literal is the behaviour: a boundary (`exit 7`, `4096 bytes`), a format rule, or the exact case.
+- Do not name the interface. Say "enters the email address", not "types into the email field".
 - Use `Background:` for the steps that every scenario needs. Do not write `Context:` inside Gherkin.
 - Check the outcome of the call, not only the end state. A rejection that returns quietly is not a rejection.
 - Write one scenario for each failing behaviour.
-- Use real values (`exit 7`, `4096 bytes`), not "some value".
 - Each scenario becomes one named test. The scenario text and the test name match.
 - A driver (the code under `Given` and `When`) translates. It does not decide. A driver that hides a law moves the law out of the system.
 
@@ -238,6 +245,101 @@ Scenario: An authorized user gets access to their accounts
   When "scott" signs in with valid credentials
   Then "scott" can access their accounts
 ```
+
+## Scenario values
+
+A scenario names the role of a value. The test or the DSL chooses the concrete value.
+The value can change without changing the scenario.
+
+Wrong:
+
+```gherkin
+Rule: L1 The correct secret starts setup for the configured mailbox
+  Scenario: Correct secret starts mailbox verification
+    Given the platform is ready and has no owner
+    And Lee is signed in and the configured owner address is "owner@example.com"
+    When Lee starts setup with "test-setup-secret"
+    Then Lee's setup enters mailbox verification at "owner@example.com"
+```
+
+Correct:
+
+```gherkin
+Rule: The correct secret starts setup for the configured mailbox
+  Scenario: Correct secret starts mailbox verification
+    Given the platform is ready and has no owner
+    And I am signed in with the configured owner address
+    When I start setup with the correct secret
+    Then my setup enters mailbox verification at the address I entered
+```
+
+The test or the DSL chooses `owner@example.com` and the secret. The scenario names only their roles.
+Use "I" for one actor. Name the actors when two people interact.
+
+## Scenario DSL
+
+The scenario reads as the Gherkin. The DSL holds the business words. It calls a protocol driver that adapts to the system under test.
+The DSL holds the state that the `When` produces. The `Then` asserts on that state. The `Then` does not repeat the action.
+
+### Local DSL (preferred)
+
+Define the DSL beside the scenario. Rust items are visible in the whole block, so the struct and the `impl` can sit below the calls.
+
+```rust
+#[scenario]
+pub fn correct_secret_starts_mailbox_verification(&mut self) {
+    let mut dsl = MailboxDsl::new(&mut self.driver);
+    dsl.given_the_platform_is_ready_and_has_no_owner();
+    dsl.and_i_am_signed_in_with_the_configured_owner_address();
+    dsl.when_i_start_setup_with_the_correct_secret();
+    dsl.then_my_setup_enters_mailbox_verification_at_the_address_i_entered();
+
+    struct MailboxDsl<'a, D> {
+        driver: &'a mut D,
+        email: EmailAddress,
+        secret: String,
+        mail: Option<Mail>,
+    }
+
+    impl<'a, D: OwnershipService> MailboxDsl<'a, D> {
+        fn new(driver: &'a mut D) -> Self {
+            Self {
+                driver,
+                email: EmailAddress::new("owner@example.com"),
+                secret: "test-setup-secret".to_owned(),
+                mail: None,
+            }
+        }
+
+        // given_ and and_ set up the state. Their bodies are omitted here.
+
+        fn when_i_start_setup_with_the_correct_secret(&mut self) {
+            assert!(self.driver.start_setup(Actor::Me, &self.secret));
+            self.mail = self.driver.mail_for(Actor::Me);
+        }
+
+        fn then_my_setup_enters_mailbox_verification_at_the_address_i_entered(&mut self) {
+            let mail = self.mail.as_ref().expect("the setup sent a message");
+            assert_eq!(mail.recipient, self.email);
+        }
+    }
+}
+```
+
+The local struct declares its own generics. It cannot capture the outer function's type parameters implicitly.
+A local DSL is compiled once for each scenario. Use it for a one-off scenario.
+
+### Shared DSL
+
+Move the same struct and `impl` to the module level. Use it when several scenarios share the steps.
+The scenario body stays the same.
+
+### Spec methods
+
+Add the steps to the spec impl. The scenario calls `self.given_...()`, `self.when_...()`, and `self.then_...()`.
+This is the smallest change. The cost is that the spec holds both the scenarios and the steps.
+
+Use the local DSL by default. Use the shared DSL when the steps repeat. Use the spec methods only for a small spec.
 
 ### Executable specification checks
 
@@ -577,7 +679,7 @@ Review it against the scenarios and the laws.
 ### Executable specification that proves this
 
 ```rust
-use ewe_specs::{specification, when};
+use ewe_specs::{specification, scenario};
 
 pub struct OwnershipSpec<D> {
     driver: D,
@@ -598,7 +700,7 @@ where
         self.establish_owner_rejects_bad_secret();
     }
 
-    #[when]
+    #[scenario]
     pub fn ownership_never_has_two_owners(&mut self) {
         self.driver
             .establish_owner(
@@ -616,7 +718,7 @@ where
         assert_eq!(self.driver.read_owner().email, "lee@example.com");
     }
 
-    #[when]
+    #[scenario]
     pub fn establish_owner_rejects_second_owner(&mut self) {
         self.driver
             .establish_owner(
@@ -634,7 +736,7 @@ where
         assert_eq!(self.driver.read_owner().email, "lee@example.com");
     }
 
-    #[when]
+    #[scenario]
     pub fn establish_owner_rejects_bad_secret(&mut self) {
         let result = self.driver.establish_owner(
             OwnerAddress::new("lee@example.com"),

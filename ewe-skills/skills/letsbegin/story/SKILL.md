@@ -13,6 +13,22 @@ The coordinator owns the order and the checks. This skill owns the story discuss
 
 Help the owner explain what they want to make possible. Start with their words and their experience.
 
+## The chain
+
+The story moves from the vague to the concrete in this order:
+
+1. Goal: the lasting outcome the owner wants.
+2. Examples: the concrete stories in the owner's words. They make the goal real.
+3. Narratives: the atomic events in each example, in order.
+4. Activities: the groups of narratives that serve one purpose.
+5. Behaviours: what the system does to make the outcome possible.
+6. Features: the state, the laws, and the scenarios for a group of behaviours.
+7. Executable specification: the scenarios, run as tests.
+8. Protocol driver: the adapter the executable specification uses to reach the system. Implementation only.
+
+Do not start at step 5. The examples and their narratives make the behaviours concrete.
+The protocol driver is last. It is not a story, a feature, or a behaviour.
+
 ## Read the assigned skills
 
 The coordinator gives you the skill paths from `WORKBENCH.md` `## Skills` that this story needs.
@@ -73,24 +89,26 @@ We want to borrow tools from each other so we can do occasional jobs without eac
 Review the proposed wording with the owner in conversation. Ask whether it captures what they want.
 Write `GOAL.md` after you agree on the goal. Then start the first story discussion.
 
-## Give each want a scope
+## Give each want an example
 
-Discuss one want with the owner. A brief mention or an inference can start a question in that conversation.
-That want becomes a story, but its content may still be unclear. Work through the story with a clear structure.
-Describe the story with its narratives, its activities, and an example.
+A story is a vague goal or wish. It needs an example to make it concrete.
+Discuss one want with the owner. Ask for a concrete example: who wanted what, what happened, and in what order.
+Write the example story in the owner's words first. Do not split it into parts yet.
 
-A narrative is one event in the story. It is specific, atomic, and in order.
+Then extract from that example:
+
+A narrative is one event in the example. It is specific, atomic, and in order.
 For example: wake up, brush the teeth, take a bath, go downstairs, cook breakfast.
 
 An activity groups the narratives that serve one higher-level purpose.
 For example: get up, get clean, prepare for the day, get to work, deliver a package.
 An activity is not a narrative.
 
-You identify an activity from its narratives, which are the atomic events.
+Show the example story first. Under it, show the narratives in order, grouped by their activities.
 
+[Example story]
 [Activity 1]
 [[Narrative] [Narrative] [Narrative]]
-
 [Activity 2]
 [[Narrative] [Narrative] [Narrative]]
 

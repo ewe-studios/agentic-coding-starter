@@ -4,6 +4,18 @@ This file contains the version history for the `.agents/` directory.
 
 ---
 
+## 2026-12-04 - Protocol Drivers and Story Examples
+
+**Skills:** letsbegin (story, spec-by-example)
+
+**WHAT:** The story examples come first. Each example shows the concrete story in the owner's words, then its narratives, then its activities. The chain is goal → examples → narratives → activities → behaviours → features → executable specification → protocol driver.
+
+**WHAT:** An executable story specification always uses a protocol driver. The protocol driver is the test adapter. The business interface is the production contract. They can be the same type, or different types. The story spec is generic over the protocol trait. A service-only spec is a unit or integration test, not a story specification.
+
+**CHANGED:** `ewe_specs` 0.4.0 renames the driver to protocol driver (`Fixture::ProtocolDriver`, `protocol_driver`). The README explains protocol drivers and the business interface.
+
+---
+
 ## 2026-12-04 - Scenario DSL
 
 **Skills:** letsbegin (story, spec-by-example)

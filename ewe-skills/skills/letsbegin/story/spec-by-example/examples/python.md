@@ -29,9 +29,9 @@ import pytest
 class OwnershipSpec:
     """The executable specification for the ownership feature."""
 
-    def run(self, driver: OwnerService) -> None:
+    def run(self, protocol_driver: OwnerService) -> None:
         for scenario in self.scenarios():
-            scenario(driver)
+            scenario(protocol_driver)
 
     def scenarios(self):
         return [
@@ -40,18 +40,18 @@ class OwnershipSpec:
             self.establish_owner_rejects_bad_secret,
         ]
 
-    def establish_owner_rejects_second_owner(self, driver: OwnerService) -> None:
-        driver.establish_owner(OwnerAddress("lee@example.com"), SetupSecret(SETUP_SECRET))
+    def establish_owner_rejects_second_owner(self, protocol_driver: OwnerService) -> None:
+        protocol_driver.establish_owner(OwnerAddress("lee@example.com"), SetupSecret(SETUP_SECRET))
         with pytest.raises(OwnerExists):
-            driver.establish_owner(OwnerAddress("jo@example.com"), SetupSecret(SETUP_SECRET))
-        assert driver.read_owner().email == "lee@example.com"
+            protocol_driver.establish_owner(OwnerAddress("jo@example.com"), SetupSecret(SETUP_SECRET))
+        assert protocol_driver.read_owner().email == "lee@example.com"
 ```
 
 The other scenarios follow the same shape.
 
 `run` stops at the first error. The pytest cases below run every case.
 
-## One pytest case for each driver and scenario
+## One pytest case for each protocol driver and scenario
 
 ```python
 SPEC = OwnershipSpec()
@@ -69,5 +69,5 @@ def test_ownership(make_driver, scenario):
     scenario(make_driver())
 ```
 
-pytest runs 12 cases: 4 drivers × 3 scenarios.
-Each case creates a fresh driver.
+pytest runs 12 cases: 4 protocol drivers × 3 scenarios.
+Each case creates a fresh protocol driver.

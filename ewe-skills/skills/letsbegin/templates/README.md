@@ -26,6 +26,10 @@ The story skill fills `GOAL.md` and `RELEASE.md` with the owner. Create them whe
 | `checks/scenario-parity/` | `checks/03-scenario-parity/` | Every scenario has a test. |
 | `checks/git/` | `checks/04-git/` | No artificial-intelligence attribution. |
 | `checks/placement/` | `checks/05-placement/` | Test code stays in `tests/`. |
+| `checks/spec-lock/` | `checks/06-spec-lock/` | The agreed specification does not change. |
+| `checks/mutation/` | `checks/07-mutation/` | Every operation is covered. |
+| `checks/determinism/` | `checks/08-determinism/` | Two runs, a parallel run, and no sleeps. |
+| `checks/releasability/` | `checks/09-releasability/` | No skipped or hidden tests. |
 
 ## Stack checks
 

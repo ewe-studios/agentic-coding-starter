@@ -39,6 +39,32 @@ The owner must recognise every item in the record.
 If an item was not discussed, remove it.
 The owner must understand every item.
 
+## The specification is frozen
+
+The agreed story, examples, scenarios, feature document, and executable
+specification define what done means. Once the owner agrees, they are frozen.
+Implementation changes the system until the specification passes. Implementation
+never changes the specification.
+
+Only the owner can revise a story, an example, or a scenario. The owner must
+identify the new behaviour or the correction and ask for the revision. An agent
+never revises the specification on its own.
+
+The coordinator locks the agreed files with the
+[spec-lock check](../../templates/checks/spec-lock/check.md) before implementation.
+The lock records the commit, the git blob, and the SHA-256 of each file. The
+check fails when a locked file changes, when a later commit touches it, or when
+the working tree differs.
+
+A wrong specification goes to the owner. Report that changing the acceptance
+test would be the only way to make the implementation pass. State that changing
+the acceptance test to make the implementation pass is a violation. Do not
+change it.
+
+The mutation check changes each production operation and proves that the locked
+specification fails. A surviving mutation means the specification does not prove
+that operation. Report it to the owner.
+
 ## The review law
 
 After you write a feature, start a fresh agent with new context.
@@ -62,7 +88,9 @@ Ask it to check these points:
 6. The specification contains no research the owner did not see and accept.
 
 The review agent does not edit. It reports each mismatch.
-You fix every mismatch before you hand off the feature.
+You fix every mismatch before the owner agrees and before you set the spec lock.
+After the lock, a mismatch goes to the owner. The worker does not edit a locked
+specification.
 Do not record research the owner did not see. If you did not share it, say so. Never claim the owner accepted it.
 
 ## Examples
@@ -125,6 +153,8 @@ Write:
 
 1. **Inside**: the entities that the feature owns.
 2. **Outside**: the things that the feature uses and does not own. Name the owner of each one.
+   For each outside system, define a port trait in `src/` and a stub in `tests/stubs/`.
+   The stub records requests and returns the programmed response.
 3. **One writer for each piece of data.** For each entity, name the one module that can change it. Other code reads a view or calls a verb.
 4. **The words**: one word for one thing. The code uses the same words. If two scopes use one word for two things, say so.
 
@@ -293,6 +323,68 @@ Rule: The correct secret starts setup for the configured mailbox
 The test or the DSL chooses `owner@example.com` and the secret. The scenario names only their roles.
 Use "I" for one actor. Name the actors when two people interact.
 
+## Isolation
+
+Each test creates its own data. It does not share writable data with another test.
+The DSL aliases each value. An alias is unique in the run. The same test must pass twice against the same system. Tests must pass in parallel.
+
+The scenario names the role. The DSL maps the role to an alias:
+
+```rust
+pub struct OwnershipDsl<'a, D> {
+    protocol_driver: &'a mut D,
+    alias: Alias,
+    owner: Option<OwnerAddress>,
+}
+
+impl<'a, D: OwnershipProtocol> OwnershipDsl<'a, D> {
+    fn new(protocol_driver: &'a mut D) -> Self {
+        Self {
+            protocol_driver,
+            alias: Alias::new("owner"),
+            owner: None,
+        }
+    }
+
+    fn owner_address(&mut self) -> OwnerAddress {
+        self.owner
+            .get_or_insert_with(|| OwnerAddress::new(self.alias.email("example.test")))
+            .clone()
+    }
+}
+```
+
+`Alias` is test infrastructure under `tests/`. It creates a unique value for each run, such as `owner-4f2a@example.test`.
+Use a fixed literal only when the literal is the behaviour: a boundary, a format rule, or the exact case.
+Do not clean up after a test. The next run uses fresh aliases.
+
+The isolation entity is the natural thing the test owns: a new tenant, a new account, a new platform.
+State it in the feature `## Scope` section.
+
+## Stubs
+
+An external system sits outside the system under test. The feature uses a port trait for it.
+The test supplies a stub. The stub holds the programmed response and records what the system sent.
+
+```rust
+pub trait MailSender {
+    fn send(&mut self, mail: Mail);
+}
+
+pub struct MailStub {
+    sent: Vec<Mail>,
+}
+
+impl MailSender for MailStub {
+    fn send(&mut self, mail: Mail) {
+        self.sent.push(mail);
+    }
+}
+```
+
+The DSL pre-programs the response before the action. The stub answers from that response.
+A stub is a translator, not a simulation of the external system.
+
 ## Scenario DSL
 
 The scenario reads as the Gherkin. The DSL holds the business words. It calls the protocol driver,
@@ -307,9 +399,33 @@ The story spec is generic over the protocol trait. The protocol driver implement
 and the protocol state. A spec over the service trait alone is a unit or integration test, not a
 story spec.
 
-### Local DSL (preferred)
+### Shared steps (default)
 
-Define the DSL beside the scenario. Rust items are visible in the whole block, so the struct and the `impl` can sit below the calls.
+Share the steps by default. Put a step that two or more scenarios use in one place.
+The step does one thing and asserts its result. It can be a module-level function or a shared DSL struct.
+
+```rust
+fn assert_signed_in<D: OwnershipProtocol>(driver: &D, actor: Actor) {
+    assert!(driver.is_signed_in(actor));
+}
+
+fn pending_setup<D: OwnershipProtocol>(
+    driver: &mut D,
+    actor: Actor,
+    secret: &str,
+) -> SetupStarted {
+    driver
+        .start_setup(actor.user_id(), secret)
+        .expect("the setup starts")
+}
+```
+
+### Scenario local DSL
+
+Keep a local DSL when it makes the scenario easy to read. The local DSL shows the steps for this
+scenario. It holds the state that the steps produce. It calls the shared steps. A step that only
+this scenario uses may call the protocol driver directly.
+The scenario calls the shared steps and the local DSL. It never calls the protocol driver directly.
 
 ```rust
 #[scenario]
@@ -322,52 +438,78 @@ pub fn correct_secret_starts_mailbox_verification(&mut self) {
 
     struct MailboxDsl<'a, D> {
         protocol_driver: &'a mut D,
-        email: EmailAddress,
+        address: String,
         secret: String,
-        mail: Option<Mail>,
+        setup: Option<SetupStarted>,
     }
 
     impl<'a, D: OwnershipProtocol> MailboxDsl<'a, D> {
         fn new(protocol_driver: &'a mut D) -> Self {
+            let alias = Alias::new("owner");
             Self {
                 protocol_driver,
-                email: EmailAddress::new("owner@example.com"),
-                secret: "test-setup-secret".to_owned(),
-                mail: None,
+                address: alias.email("example.test"),
+                secret: alias.secret(),
+                setup: None,
             }
         }
 
+        fn given_the_platform_is_ready_and_has_no_owner(&mut self) {
+            platform_is_ready_and_has_no_owner(self.protocol_driver);
+        }
+
         fn and_i_am_signed_in_with_the_configured_owner_address(&mut self) {
-            assert!(self.protocol_driver.is_signed_in(Actor::Me));
+            assert_signed_in(self.protocol_driver, Actor::Lee);
         }
 
         fn when_i_start_setup_with_the_correct_secret(&mut self) {
-            assert!(self.protocol_driver.start_setup(Actor::Me, &self.secret));
-            self.mail = self.protocol_driver.mail_for(Actor::Me);
+            self.setup = Some(pending_setup(
+                self.protocol_driver,
+                Actor::Lee,
+                &self.secret,
+            ));
         }
 
         fn then_my_setup_enters_mailbox_verification_at_the_address_i_entered(&mut self) {
-            let mail = self.mail.as_ref().expect("the setup sent a message");
-            assert_eq!(mail.recipient, self.email);
+            let setup = self.setup.as_ref().expect("the setup started");
+            assert_eq!(setup.recipient, self.address);
         }
     }
 }
 ```
 
 The local struct declares its own generics. It cannot capture the outer function's type parameters implicitly.
-A local DSL is compiled once for each scenario. Use it for a one-off scenario.
-
-### Shared DSL
-
-Move the same struct and `impl` to the module level. Use it when several scenarios share the steps.
-The scenario body stays the same.
 
 ### Spec methods
 
 Add the steps to the spec impl. The scenario calls `self.given_...()`, `self.when_...()`, and `self.then_...()`.
-This is the smallest change. The cost is that the spec holds both the scenarios and the steps.
+Use this only for a small spec.
 
-Use the local DSL by default. Use the shared DSL when the steps repeat. Use the spec methods only for a small spec.
+A step used by a second scenario moves to the shared steps. Do not copy a step.
+
+### Protocol driver contract
+
+Each step is atomic. If the step returns, it happened. If it cannot complete, it fails with a
+domain-level error message.
+
+Wait for the concluding event:
+
+- If the system gives a future or a stream, await it inside a timeout.
+- If the system gives an event, listen for it inside a timeout.
+- If the system gives only state, poll the state inside a timeout.
+
+Never sleep. The timeout is a field on the driver with a documented default. It is not a constant
+in the step.
+
+```rust
+async fn await_mail_for(&mut self, actor: Actor) -> Result<Mail, DriverError> {
+    timeout(self.timeout, self.mail_for(actor))
+        .await
+        .map_err(|_| DriverError::Timeout)?
+}
+```
+
+The driver waits for the concluding event, not for the send.
 
 ### Executable specification checks
 
@@ -377,14 +519,15 @@ Use the local DSL by default. Use the shared DSL when the steps repeat. Use the 
 - A type admits only the values the scenario allows. A required value is not `Option`.
 - Assess Lean and Bend for each feature. The assessment is required. Record the decision and the reason.
 - Run `cargo hack --feature-powerset` locally before you push. CI runs it as a backstop.
-- List the feature groups that must not be enabled together. Pass them to `cargo hack`.
+- List the feature groups that must not be enabled together.
+- List the groups where at least one feature is required. Pass both lists to `cargo hack`.
 - Work from the outside in. Start with the behaviour the user needs to reach the goal.
 - A specification tests each behaviour clearly, not every variation. Use unit tests and integration tests for the larger variation checks from test-driven development (TDD).
 - State the user need, the business action, and one observable outcome.
 - Start each scenario with the system ready for use.
 - Our Specifications may include technical details that are relevant to the problem but never the details of the solution, they help  us precisely talk about the user, their outcomes and the behaviour that makes that possible in the system.
 - Write each scenario first. Keep it small, simple, and fast to run. It must be easy to write, read, and follow. A small scenario keeps its test small. A large scenario is a bad smell.
-- Run scenarios against the system or a simulation that represents production behaviour.
+- Run scenarios against the real system. Stub only the systems outside its boundary.
 - Use the scenarios to guide development and define when the feature is complete.
 - Ensure your scenarios cover both positive and negative parts 
 - Ensure they generally tests for a specific outcome, its rare to test different outcomes together infact its discoverage because single outcomes means generally there is one reason to fail.
@@ -448,17 +591,17 @@ The `## Examples` section is the discussion record for the review law. Write it 
 ## Context
 
 The marketplace is the platform in this example. The platform owner runs the marketplace and grants access to market providers.
-A market provider can register and create a market. The provider signs in to perform actions on their own shop.
-The marketplace checks whether the provider may perform each requested action. Access to one shop gives no access to another shop's information.
+A market provider can register and create a market. The provider signs in to perform actions on their own tenant.
+The marketplace checks whether the provider may perform each requested action. Access to one tenant gives no access to another tenant's information.
 
 ## Owner's outcome
 
 As the person who sets up the marketplace, I want to become its sole owner.
-I can then manage the marketplace before any shop exists. The platform calls this owner the SuperAdmin.
+I can then manage the marketplace before any tenant exists. The platform calls this owner the SuperAdmin.
 
 ## Start
 
-The new platform is available. It has no owner and no shops.
+The new platform is available. It has no owner and no tenants.
 I have the setup secret and control the email address configured for the owner.
 
 ## Behaviours
@@ -527,7 +670,7 @@ Name the aggregate that works across several entities.
 ## End
 
 The platform establishes my ownership and closes first-time setup together.
-I can manage the platform without a shop account. The platform still has no shops.
+I can manage the platform without a tenant account. The platform still has no tenants.
 
 ## Checks
 
@@ -562,6 +705,10 @@ Each feature document has these sections, in this order.
 State each check exactly. Do not write guidance in the feature.
 For each check, give the setup, the action, and the expected observation.
 
+The durable specification is the Context, the Scenarios, the Laws, and the Invariants.
+The code listing shows how the scenarios run. It is supporting evidence, not the specification.
+When the implementation changes, the scenarios and laws stay true.
+
 Use this template.
 
 ````markdown
@@ -570,59 +717,74 @@ Use this template.
 ## Context
 
 The platform in this example is the marketplace. Its owner runs the marketplace and grants access to market providers.
-A provider can register and create a market. Each shop keeps its own information.
+A provider can register and create a market. Each tenant keeps its own information.
 
 ## Scenarios
 
 ```gherkin
 Feature: Establish the platform owner
 
-  Rule: Only one person can become the platform owner
+  Rule: The correct secret starts setup for the configured mailbox
 
-    Scenario: I establish ownership before any shop exists
-      Given the new platform is available and has no owner
-      And there are no shops
-      When I sign in to the platform
-      And I supply the correct setup secret
-      And I complete verification at the configured owner's email address
-      Then I become the sole platform owner
-      And first-time setup closes
-      And I can use the platform administration app
-      And there are still no shops
+    Scenario: Correct secret starts mailbox verification
+      Given the platform is ready and has no owner
+      And I am signed in with the configured owner address
+      When I start setup with the correct secret
+      Then my setup enters mailbox verification at the address I entered
 
-    Scenario: I supply an incorrect setup secret
-      Given the new platform is available and has no owner
-      And I sign in to the platform
-      When I supply an incorrect setup secret
-      Then I do not gain owner authority
-      And first-time setup remains open
+  Rule: Mailbox proof establishes and links sole ownership in one operation
 
-    Scenario: I do not complete verification at the owner's email address
-      Given the new platform is available and has no owner
-      And I sign in to the platform
-      And I supply the correct setup secret
-      When I leave verification at the configured owner's email address incomplete
-      Then I do not gain owner authority
-      And first-time setup remains open
+    Scenario: Verified deployer becomes owner before any tenant exists
+      Given the platform is ready with no owner or tenant
+      And I am signed in and hold the token for my eligible setup
+      When I claim ownership with that token
+      Then setup grants me sole platform administration authority and closes while the platform has zero tenants
 
-    Scenario: I try first-time setup after the platform establishes its owner
-      Given the platform has an owner
-      When I try to start first-time setup
-      Then I cannot start first-time setup
-      And the existing owner keeps sole owner authority
+  Rule: An incorrect secret cannot start setup
 
-    Scenario: I try first-time setup while the platform is unavailable
-      Given the platform cannot confirm whether it has an owner
-      When I try to start first-time setup
-      Then I cannot start first-time setup
-      And I gain no owner authority
+    Scenario: Incorrect secret leaves setup open
+      Given the platform is ready and has no owner
+      And I am signed in
+      When I start setup with an incorrect secret
+      Then the platform rejects setup and preserves the open ownership state
 
-    Scenario: Two people try to finish first-time setup together
-      Given the platform has no owner
-      And two people have each met the setup requirements
-      When both try to claim ownership at the same time
-      Then only one person becomes the owner
-      And first-time setup closes
+  Rule: Incomplete mailbox verification grants no owner authority
+
+    Scenario: Incomplete verification leaves setup open
+      Given the platform is ready and I am signed in and hold the token for my eligible setup
+      When I check ownership before completing verification
+      Then the platform still has open setup and no owner
+
+  Rule: Establishing an owner permanently closes first-time setup for that instance
+
+    Scenario: Existing owner blocks first-time setup
+      Given Lee is the owner of the platform
+      And Jo is signed in
+      When Jo starts setup with the correct secret
+      Then the platform rejects setup and preserves Lee's sole ownership
+
+  Rule: An unknown ownership state cannot open setup
+
+    Scenario: Unconfirmed ownership blocks first-time setup
+      Given the platform is ready to receive requests and Jo is signed in
+      And the platform cannot confirm whether the instance already has an owner
+      When Jo starts setup with the correct secret
+      Then the platform rejects setup without granting Jo owner authority
+
+  Rule: Concurrent claims compete for one owner record
+
+    Scenario: Concurrent claims establish one owner
+      Given the platform is ready and has no owner
+      And Lee and Jo each hold the token for their eligible setup
+      When Lee and Jo claim ownership together
+      Then one claim succeeds and the other fails with setup closed under the sole winner
+
+  Rule: First-time setup uses a startup-only secret
+
+    Scenario: Setup stores no deployer secret or used flag
+      Given the platform is ready and I am signed in and hold the token for my eligible setup
+      When I complete first-time setup
+      Then stored ownership contains neither the setup secret, its hash, or a separate used flag
 ```
 
 ## Verbs (actions)
@@ -643,8 +805,8 @@ The scope and edges of this feature. It shows what the feature owns and what it 
 
 **Outside:**
 
-- the email sender, owned by the notification feature
-- the sign-in session, owned by the session feature
+- the email sender, owned by the notification feature. It has a port trait in `src/` and a stub in `tests/stubs/`.
+- the sign-in session, owned by the session feature. It has a port trait in `src/` and a stub in `tests/stubs/`.
 
 **One writer:** `Ownership` is the only module that changes `Owner`. Other code reads `OwnerView` or calls a verb.
 
@@ -744,7 +906,7 @@ The implementation must meet these expectations:
 2. Every scenario passes.
 3. Every scenario tests the verbs.
 
-The executable specification below shows every scenario and its test.
+The executable specification below shows two scenarios. Each other scenario has the same shape.
 Review it against the scenarios and the laws.
 
 The service trait, the domain types, and the production implementation live in `src/`.
@@ -776,9 +938,36 @@ The domain types, `OwnerAddress`, `SetupSecret`, `SetupToken`, `OwnerView`, and 
 
 The executable specification lives in `tests/`. It uses the service trait from `src/`.
 Put the protocol trait and each protocol driver in `tests/protocol_drivers/`.
+The scenario calls the DSL and the shared step functions. It never calls the protocol driver directly.
 
 ```rust
-use ewe_specs::{specification, scenario};
+mod protocol_drivers;
+mod support;
+
+use ewe_specs::{scenario, specification};
+
+use crate::ownership::{OwnerError, SetupStarted};
+use crate::support::Alias;
+use protocol_drivers::owner::{AcmeOwnerProtocolDriver, Actor, OwnerProtocol};
+
+/// Shared steps. Each function does one thing.
+fn platform_is_ready_and_has_no_owner<D: OwnerProtocol>(driver: &mut D) {
+    assert_eq!(driver.read_owner().owner, None);
+}
+
+fn assert_signed_in<D: OwnerProtocol>(driver: &D, actor: Actor) {
+    assert!(driver.is_signed_in(actor));
+}
+
+fn start_setup<D: OwnerProtocol>(
+    driver: &mut D,
+    actor: Actor,
+    secret: &str,
+) -> SetupStarted {
+    driver
+        .start_setup(actor.user_id(), secret)
+        .expect("the setup starts")
+}
 
 pub struct OwnershipSpec<D> {
     protocol_driver: D,
@@ -787,64 +976,105 @@ pub struct OwnershipSpec<D> {
 #[specification(tests = ownership_spec_tests)]
 impl<D> OwnershipSpec<D>
 where
-    D: OwnerService,
+    D: OwnerProtocol,
 {
     pub fn new(protocol_driver: D) -> Self {
         Self { protocol_driver }
     }
 
-    pub fn run(&mut self) {
-        self.ownership_never_has_two_owners();
-        self.establish_owner_rejects_second_owner();
-        self.establish_owner_rejects_bad_secret();
+    #[scenario]
+    pub fn correct_secret_starts_mailbox_verification(&mut self) {
+        platform_is_ready_and_has_no_owner(&mut self.protocol_driver);
+
+        let mut dsl = MailboxDsl::new(&mut self.protocol_driver);
+        dsl.and_i_am_signed_in_with_the_configured_owner_address();
+        dsl.when_i_start_setup_with_the_correct_secret();
+        dsl.then_my_setup_enters_mailbox_verification_at_the_address_i_entered();
+
+        struct MailboxDsl<'a, D> {
+            protocol_driver: &'a mut D,
+            alias: Alias,
+            address: String,
+            secret: String,
+            setup: Option<SetupStarted>,
+        }
+
+        impl<'a, D: OwnerProtocol> MailboxDsl<'a, D> {
+            fn new(protocol_driver: &'a mut D) -> Self {
+                let alias = Alias::new("owner");
+                let address = alias.email("example.test");
+                let secret = alias.secret();
+                Self {
+                    protocol_driver,
+                    alias,
+                    address,
+                    secret,
+                    setup: None,
+                }
+            }
+
+            fn and_i_am_signed_in_with_the_configured_owner_address(&mut self) {
+                assert_signed_in(self.protocol_driver, Actor::Lee);
+            }
+
+            fn when_i_start_setup_with_the_correct_secret(&mut self) {
+                self.setup = Some(start_setup(
+                    self.protocol_driver,
+                    Actor::Lee,
+                    &self.secret,
+                ));
+            }
+
+            fn then_my_setup_enters_mailbox_verification_at_the_address_i_entered(&mut self) {
+                let setup = self.setup.as_ref().expect("the setup started");
+                assert_eq!(setup.recipient, self.address);
+            }
+        }
     }
 
     #[scenario]
-    pub fn ownership_never_has_two_owners(&mut self) {
-        self.protocol_driver
-            .establish_owner(
-                OwnerAddress::new("lee@example.com"),
-                SetupSecret::new(SETUP_SECRET),
-            )
-            .unwrap();
+    pub fn incorrect_secret_leaves_setup_open(&mut self) {
+        platform_is_ready_and_has_no_owner(&mut self.protocol_driver);
 
-        let second = self.protocol_driver.establish_owner(
-            OwnerAddress::new("jo@example.com"),
-            SetupSecret::new(SETUP_SECRET),
-        );
+        let mut dsl = WrongSecretDsl::new(&mut self.protocol_driver);
+        dsl.given_i_am_signed_in();
+        dsl.when_i_start_setup_with_an_incorrect_secret();
+        dsl.then_the_platform_rejects_setup_and_preserves_the_open_ownership_state();
 
-        assert_eq!(second, Err(OwnerError::OwnerExists));
-        assert_eq!(self.protocol_driver.read_owner().email, "lee@example.com");
-    }
+        struct WrongSecretDsl<'a, D> {
+            protocol_driver: &'a mut D,
+            secret: String,
+        }
 
-    #[scenario]
-    pub fn establish_owner_rejects_second_owner(&mut self) {
-        self.protocol_driver
-            .establish_owner(
-                OwnerAddress::new("lee@example.com"),
-                SetupSecret::new(SETUP_SECRET),
-            )
-            .unwrap();
+        impl<'a, D: OwnerProtocol> WrongSecretDsl<'a, D> {
+            fn new(protocol_driver: &'a mut D) -> Self {
+                Self {
+                    protocol_driver,
+                    secret: Alias::new("owner").wrong_secret(),
+                }
+            }
 
-        let second = self.protocol_driver.establish_owner(
-            OwnerAddress::new("jo@example.com"),
-            SetupSecret::new(SETUP_SECRET),
-        );
+            fn given_i_am_signed_in(&mut self) {
+                assert_signed_in(self.protocol_driver, Actor::Lee);
+            }
 
-        assert_eq!(second, Err(OwnerError::OwnerExists));
-        assert_eq!(self.protocol_driver.read_owner().email, "lee@example.com");
-    }
+            fn when_i_start_setup_with_an_incorrect_secret(&mut self) {
+                assert_eq!(
+                    self.protocol_driver
+                        .start_setup(Actor::Lee.user_id(), &self.secret),
+                    Err(OwnerError::IncorrectSecret)
+                );
+            }
 
-    #[scenario]
-    pub fn establish_owner_rejects_bad_secret(&mut self) {
-        let result = self.protocol_driver.establish_owner(
-            OwnerAddress::new("lee@example.com"),
-            SetupSecret::new("wrong-secret"),
-        );
-
-        assert_eq!(result, Err(OwnerError::BadSecret));
+            fn then_the_platform_rejects_setup_and_preserves_the_open_ownership_state(&mut self) {
+                let owner = self.protocol_driver.read_owner();
+                assert_eq!(owner.owner, None);
+            }
+        }
     }
 }
+
+ownership_spec_tests!(acme, AcmeOwnerProtocolDriver, AcmeOwnerProtocolDriver::new());
 ```
 
 The full specification is in `tests/ownership_spec.rs`.

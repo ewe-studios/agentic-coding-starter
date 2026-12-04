@@ -46,6 +46,10 @@ If the workbench does not exist, create it:
    - `templates/checks/scenario-parity/` to `checks/03-scenario-parity/`
    - `templates/checks/git/` to `checks/04-git/`
    - `templates/checks/placement/` to `checks/05-placement/`
+   - `templates/checks/spec-lock/` to `checks/06-spec-lock/`
+   - `templates/checks/mutation/` to `checks/07-mutation/`
+   - `templates/checks/determinism/` to `checks/08-determinism/`
+   - `templates/checks/releasability/` to `checks/09-releasability/`
 6. Create the first task from `templates/task.md`:
    - `tasks/01-map-the-feature-matrix/task.md`, for a Rust repository.
    - `tasks/01-map-the-checks/task.md`, for another stack.
@@ -62,6 +66,7 @@ If the workbench does not exist, create it:
 ├── RELEASE.md
 ├── progress.md
 ├── learnings.md
+├── spec-lock.json
 ├── stories/
 │   └── <xx-story>/
 │       ├── STORY.md
@@ -131,11 +136,26 @@ Load [story/SKILL.md](story/SKILL.md). Follow it. Load [story/spec-by-example/SK
    - Fix every mismatch before the next step.
 4. For each feature:
    - Write the feature document and its executable specification.
+   - Agree the feature document and its executable specification with the owner.
+   - Commit the agreed files.
+   - Record them in the spec lock:
+     ```bash
+     python3 checks/06-spec-lock/check.py lock <repo> .workbenches/<name>/spec-lock.json \
+       .workbenches/<name>/stories/<xx-story>/features/<xx-feature>.md \
+       <executable specification files>
+     ```
+   - Commit the lock file with the agreed feature.
+   - The specification is now frozen. Implementation changes the system only.
    - Create the feature checks in the story's `checks/` directory.
    - Give the worker the language implementation and test skills.
-   - Run the feature checks through a fresh agent.
-   - Fix every failure. Rerun the check in a new fresh agent.
+   - Run the feature checks through a fresh agent. Run the spec-lock check too.
+   - Fix every failure in the system. Never change a locked file to make the implementation pass.
+   - If a locked specification cannot pass, stop. Report to the owner that changing the acceptance test would be the only way to make the implementation pass. The owner decides.
+   - Rerun the check in a new fresh agent.
+   - Run the mutation check through a fresh agent. It lists every production operation, changes one at a time, and proves that the locked specification kills each change. A surviving change is a failure. Report it to the owner. Never change the locked specification.
+   - Run the determinism check through a fresh agent. The specification passes twice and in parallel. No test sleeps.
 5. After the last feature:
+   - Run the releasability check through a fresh agent. It fails on skipped tests, test filters, and `continue-on-error`.
    - Run the story checks in numeric order.
    - Record the result in `progress.md`.
    - Append each lasting finding to `learnings.md`.
@@ -143,6 +163,27 @@ Load [story/SKILL.md](story/SKILL.md). Follow it. Load [story/spec-by-example/SK
 
 The `## Checks` table in `STORY.md` lists every check in numeric order. It states the trigger for each one.
 The coordinator follows that table. A check that is not in the table does not exist.
+
+### The specification is frozen
+
+An agreed story, example, scenario, feature document, and executable
+specification is the definition of done. The lock records the commit, the git
+blob, and the SHA-256 of each file.
+
+- Implementation changes the system until the specification passes.
+- Implementation never changes the specification.
+- Only the owner can revise a story, an example, or a scenario.
+- The owner must identify the new behaviour or the correction and ask for the
+  revision. Then relock and commit the revision.
+- Never relock a change that the owner did not ask for.
+- A specification that appears wrong goes back to the owner. Report that
+  changing the acceptance test would be the only way to make the implementation
+  pass. Do not change it.
+- A surviving mutation means the specification does not prove an operation.
+  Report it to the owner. Do not change the locked specification.
+
+Run `checks/06-spec-lock/check.py check <repo> .workbenches/<name>/spec-lock.json`
+at every gate and before every commit that changes the system.
 
 ## 7. The check contract
 
@@ -284,6 +325,10 @@ Commit each verified unit. Keep the commit atomic.
 Use the owner's project rules for the branch, the message, and the push.
 Never add artificial-intelligence (AI) attribution.
 
+Before a commit that changes the system, run the spec-lock check:
+`python3 checks/06-spec-lock/check.py check <repo> .workbenches/<name>/spec-lock.json`.
+A commit that changes a locked file fails the check. Do not bypass it.
+
 If a commit fails a hook or a check, fix the cause. Do not bypass the check.
 
 ## 14. Failure handling
@@ -291,6 +336,7 @@ If a commit fails a hook or a check, fix the cause. Do not bypass the check.
 - A failed check goes back to the worker that owns the unit.
 - A missing prerequisite becomes its own task. Do not hide it in a story.
 - A decision that changes a settled record goes back to the owner. Update every affected record after agreement.
+- A spec-lock failure means an agent changed an agreed specification. The agent reports the change to the owner at once. It states that changing the acceptance test to make the implementation pass is a violation. Never edit a locked specification to make a check pass.
 - A bug found outside the unit becomes a GitHub issue with a severity. Do not expand the unit silently.
 
 ## 15. Future

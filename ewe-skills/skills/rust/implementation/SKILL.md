@@ -27,7 +27,7 @@ files:
   - examples/performance-tips.md: "Performance optimization patterns and benchmarking"
   - examples/trait-patterns.md: "Trait implementation best practices"
   - examples/basic-template.md: "Basic implementation template"
-  - examples/tracing-logging.md: "Mandatory tracing crate usage for all logging"
+  - examples/documentation-patterns.md: "WHY/WHAT/HOW documentation patterns"
   - examples/cross-target-layout.md: "Keep shared/ target-agnostic; move native-only code to native/"
 ---
 
@@ -35,7 +35,7 @@ files:
 
 ## When to Use This Skill
 
-Read this skill when **implementing new Rust code** (not tests or async). For testing, see [rust-testing-excellence](../testing/skill.md). For async code, see [rust-with-async-code](../async/skill.md).
+Read this skill when **implementing new Rust code** (not tests or async). For testing, see [rust-testing-excellence](../testing/SKILL.md). For async code, see [rust-with-async-code](../tokio/SKILL.md).
 
 ---
 
@@ -123,7 +123,7 @@ fn test_something() {
 - ❌ `log` crate macros (`log::info!`, etc.)
 - ❌ Any other logging crate
 
-📖 **Read for complete guide:** [`tracing-logging.md`](examples/tracing-logging.md)
+Use the `tracing` crate for logging. Do not use `println!`, `dbg!`, or the `log` crate.
 
 ### 3.0 Things to note
 
@@ -247,7 +247,7 @@ Write async logic as native Rust `async fn`s, all the way down. Valtron hooks in
 - valtron can drive a future (`execute(future)` → `StreamIterator`);
 - valtron streams/tasks can be used inside async code by turning them into a future or future stream (`into_ready_future`, `into_collect_future`, `into_future_stream`, `into_next_stream`).
 
-Respect valtron's existing rules for when a task may cross into async (`Send + 'static`, the `!Send` constraint, blocking only at boundaries). Native valtron `TaskIterator` state machines stay valtron-native and are exposed to async callers through those adapters. See [`rust-valtron-usage`](../../rust-valtron-usage/skill.md).
+Respect valtron's existing rules for when a task may cross into async (`Send + 'static`, the `!Send` constraint, blocking only at boundaries). Native valtron `TaskIterator` state machines stay valtron-native and are exposed to async callers through those adapters. See [`rust-valtron-usage`](../valtron/usage/SKILL.md).
 
 ### 9. `shared/` Is Target-Agnostic — Move Native Code, Don't Gate It 🚨
 
@@ -384,7 +384,7 @@ Every new module/function must have:
 - [ ] Panics section in docs (or "Never panics")
 - [ ] Used project types before external deps
 - [ ] Security considerations (for user input/sensitive data)
-- [ ] Tests (see [testing skill](../testing/skill.md))
+- [ ] Tests (see [testing skill](../testing/SKILL.md))
 
 **Forbidden:**
 - ❌ `println!()` / `eprintln!()` for logging (except CLI output)
@@ -404,11 +404,10 @@ Every new module/function must have:
 
 **Always check first:**
 1. ⭐ [`dependency-hierarchy.md`](examples/dependency-hierarchy.md) - Before adding ANY dependency
-2. ⭐ [`tracing-logging.md`](examples/tracing-logging.md) - Mandatory for ALL crates
 
 **Read when you need to:**
 
-3. **Documentation:** [`documentation-patterns.md`](examples/documentation-patterns.md) - WHY/WHAT/HOW patterns
+2. **Documentation:** [`documentation-patterns.md`](examples/documentation-patterns.md) - WHY/WHAT/HOW patterns
 4. **Error handling:** [`error-handling-guide.md`](examples/error-handling-guide.md) - derive_more examples
 5. **Security:** [`security-guide.md`](examples/security-guide.md) - Input validation, crypto, unsafe
 6. **No_std:** [`no-std-support.md`](examples/no-std-support.md) - Supporting both std and no_std
@@ -422,6 +421,6 @@ Every new module/function must have:
 
 ## 🔗 Related Skills
 
-- [rust-testing-excellence](../testing/skill.md) - Writing tests
-- [rust-with-async-code](../async/skill.md) - Async patterns
-- [rust-directory-and-configuration](../directory-and-configuration/skill.md) - Project structure
+- [rust-testing-excellence](../testing/SKILL.md) - Writing tests
+- [rust-with-async-code](../tokio/SKILL.md) - Async patterns
+- [rust-directory-and-configuration](../directory-and-configuration/SKILL.md) - Project structure

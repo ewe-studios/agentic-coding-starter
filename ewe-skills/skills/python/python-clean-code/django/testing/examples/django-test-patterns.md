@@ -238,4 +238,4 @@ def test_upload_avatar__valid_image__saves(client):
 
 ---
 
-*Related: See `skill.md` for complete Django testing guide*
+*Related: See `SKILL.md` for complete Django testing guide*

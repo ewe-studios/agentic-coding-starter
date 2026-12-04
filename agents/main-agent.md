@@ -42,6 +42,8 @@ If a workbench exists, or the owner starts new work, load
 `ewe-skills/skills/letsbegin/SKILL.md` and follow `Coordinator.md`.
 The coordinator decides the order of tasks, stories, and checks.
 It loads `story/SKILL.md` for a story and `tasks/SKILL.md` for a task.
+Use `letsbegin/skills.md` to select the skills for each spawned agent.
+Give an agent only the skills that its task needs.
 The workbench root document is `WORKBENCH.md`.
 
 

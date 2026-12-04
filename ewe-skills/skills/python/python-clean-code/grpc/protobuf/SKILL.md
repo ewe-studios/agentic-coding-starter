@@ -474,8 +474,8 @@ See `examples/` directory for detailed guides:
 
 ## Related Skills
 
-- [Python gRPC Services](../services/skill.md) - For service implementation
-- [Python Django Models](../../django/models/skill.md) - For ProtobufEnumField
+- [Python gRPC Services](../services/SKILL.md) - For service implementation
+- [Python Django Models](../../django/models/SKILL.md) - For ProtobufEnumField
 
 ---
 

@@ -30,8 +30,8 @@ Read this when **writing async/await code with tokio** (not sync or tests). This
 - Async testing with proper isolation
 
 **Do NOT read this for:**
-- Synchronous code → See [rust-clean-implementation](../implementation/skill.md)
-- Testing patterns → See [rust-testing-excellence](../testing/skill.md)
+- Synchronous code → See [rust-clean-implementation](../implementation/SKILL.md)
+- Testing patterns → See [rust-testing-excellence](../testing/SKILL.md)
 
 ---
 
@@ -41,7 +41,7 @@ Read this when **writing async/await code with tokio** (not sync or tests). This
 
 ### DST with Tokio Guide
 
-Look into the [dst](./dest/SKILL.md) guide.
+Look into the [dst](./dst/SKILL.md) guide.
 
 ### Async/Sync Decision Guide
 
@@ -105,7 +105,7 @@ async fn process_data(data: Vec<u8>) -> Result<Vec<u8>> {
 }
 ```
 
-**For CPU-bound algorithms and performance patterns, see [Performance Tips](../implementation/skill.md#performance-tips).**
+**For CPU-bound algorithms and performance patterns, see [Performance Tips](../implementation/SKILL.md#performance-tips).**
 
 ### 3. Async Test Isolation - MANDATORY
 
@@ -341,7 +341,7 @@ async fn best_example(data: Arc<AsyncMutex<Data>>) {
 }
 ```
 
-**For synchronous mutex patterns, see [Smart Pointer Usage](../implementation/skill.md#smart-pointer-usage).**
+**For synchronous mutex patterns, see [Smart Pointer Usage](../implementation/SKILL.md#smart-pointer-usage).**
 
 ### Pitfall 4: Using std::thread Instead of Spawning Tasks
 
@@ -433,9 +433,9 @@ See `examples/` directory for working code:
 
 ## Related Skills
 
-- [Rust Clean Implementation](../implementation/skill.md) - For sync implementation patterns
-- [Rust Testing Excellence](../testing/skill.md) - For testing async code
-- [DST Tokio Rust](../../dst-tokio-rust/skill.md) - For deterministic testing of distributed async systems
+- [Rust Clean Implementation](../implementation/SKILL.md) - For sync implementation patterns
+- [Rust Testing Excellence](../testing/SKILL.md) - For testing async code
+- [DST Tokio Rust](./dst/SKILL.md) - For deterministic testing of distributed async systems
 
 ---
 

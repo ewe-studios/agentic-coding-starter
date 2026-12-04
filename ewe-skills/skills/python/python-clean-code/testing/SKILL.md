@@ -36,8 +36,8 @@ Read this when **writing or reviewing tests** (not implementation or async code)
 - Real code over mocks
 
 **Do NOT read this for:**
-- Implementation → See [implementation](../implementation/skill.md)
-- Async code → See [async](../async/skill.md)
+- Implementation → See [implementation](../implementation/SKILL.md)
+- Async code → See [async](../async/SKILL.md)
 
 ---
 

@@ -64,9 +64,9 @@ Do not write a step that has no check or no observable result.
 
 ## Run a task
 
-1. Read `task.md`.
+1. Read `task.md` and the skill paths that the coordinator gives you from `WORKBENCH.md` `## Skills`.
 2. Confirm the dependencies are complete. If one is missing, stop and make it a task.
-3. Give the work to a worker with the scope, the files, the steps, and the done-when.
+3. Give the work to a worker with the scope, the files, the steps, the done-when, and the skill paths that apply.
 4. Review the worker report against the done-when.
 5. Run every check through a fresh agent. See `../Coordinator.md` section 8.
 6. If a check fails, send the cause back to the worker. Rerun the check in a new fresh agent.

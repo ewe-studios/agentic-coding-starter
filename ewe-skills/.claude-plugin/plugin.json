@@ -1,8 +1,41 @@
 {
   "name": "ewe-skills",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Run a workbench. Coordinate tasks, stories, and checks with letsbegin.",
+  "license": "MIT",
   "author": {
     "name": "Ewe Studios"
-  }
+  },
+  "skills": [
+    "./skills/games/reference-art-direction",
+    "./skills/letsbegin/story",
+    "./skills/letsbegin/story/spec-by-example",
+    "./skills/letsbegin/tasks",
+    "./skills/mobile-designing/android-material-design",
+    "./skills/mobile-designing/ios-human-interface-design",
+    "./skills/python/python-clean-code",
+    "./skills/python/python-clean-code/async",
+    "./skills/python/python-clean-code/directory-and-configuration",
+    "./skills/python/python-clean-code/django/configuration",
+    "./skills/python/python-clean-code/django/models",
+    "./skills/python/python-clean-code/django/testing",
+    "./skills/python/python-clean-code/grpc/protobuf",
+    "./skills/python/python-clean-code/grpc/services",
+    "./skills/python/python-clean-code/implementation",
+    "./skills/python/python-clean-code/monorepo",
+    "./skills/python/python-clean-code/testing",
+    "./skills/researching/local-research-hub",
+    "./skills/rust/directory-and-configuration",
+    "./skills/rust/implementation",
+    "./skills/rust/testing",
+    "./skills/rust/tokio",
+    "./skills/rust/tokio/dst",
+    "./skills/rust/valtron",
+    "./skills/rust/valtron/iterators",
+    "./skills/rust/valtron/usage",
+    "./skills/systemic-implementation/implementation-practices",
+    "./skills/systemic-implementation/test-driven-development",
+    "./skills/systemic-verification/code-verification",
+    "./skills/systemic-verification/headless-canvas-capture"
+  ]
 }

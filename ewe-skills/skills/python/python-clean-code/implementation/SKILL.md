@@ -39,8 +39,8 @@ Read this skill when **implementing new Python code** (not tests or async). This
 
 **Do NOT read this for:**
 
-- Testing → See [testing](../testing/skill.md)
-- Async code → See [async](../async/skill.md)
+- Testing → See [testing](../testing/SKILL.md)
+- Async code → See [async](../async/SKILL.md)
 
 ---
 
@@ -929,9 +929,9 @@ See `templates/` directory for starter code:
 
 ## Related Skills
 
-- [Python Testing Excellence](../testing/skill.md) - For writing tests
-- [Python with Async Code](../async/skill.md) - For async/await patterns
-- [Python Directory Setup](../directory-and-configuration/skill.md) - For project setup
+- [Python Testing Excellence](../testing/SKILL.md) - For writing tests
+- [Python with Async Code](../async/SKILL.md) - For async/await patterns
+- [Python Directory Setup](../directory-and-configuration/SKILL.md) - For project setup
 
 ---
 

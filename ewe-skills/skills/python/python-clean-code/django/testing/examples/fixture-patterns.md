@@ -611,4 +611,4 @@ def test_user_login__various_statuses(user_status):
 
 ---
 
-*Related: See `skill.md` for complete Django testing guide*
+*Related: See `SKILL.md` for complete Django testing guide*

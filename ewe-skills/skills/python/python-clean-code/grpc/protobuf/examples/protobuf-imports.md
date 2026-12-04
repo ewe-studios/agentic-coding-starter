@@ -44,4 +44,4 @@ user = usr_mgmt_pb2.User()
 
 ---
 
-*Related: See skill.md for complete patterns*
+*Related: See SKILL.md for complete patterns*

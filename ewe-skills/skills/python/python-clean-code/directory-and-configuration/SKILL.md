@@ -594,9 +594,9 @@ See `examples/` directory for detailed guides:
 
 ## Related Skills
 
-- [Python Clean Implementation](../implementation/skill.md) - For implementation patterns
-- [Python Testing Excellence](../testing/skill.md) - For testing setup
-- [Python with Async Code](../async/skill.md) - For async project setup
+- [Python Clean Implementation](../implementation/SKILL.md) - For implementation patterns
+- [Python Testing Excellence](../testing/SKILL.md) - For testing setup
+- [Python with Async Code](../async/SKILL.md) - For async project setup
 
 ---
 

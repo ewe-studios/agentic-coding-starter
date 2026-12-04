@@ -678,4 +678,4 @@ class Common(Configuration):
 
 ---
 
-*Related: See `skill.md` for complete Django configuration guide*
+*Related: See `SKILL.md` for complete Django configuration guide*

@@ -1012,9 +1012,9 @@ See `examples/` directory for detailed guides:
 
 ## Related Skills
 
-- [Python Django Models](../models/skill.md) - For model configuration
-- [Python Testing Excellence](../../testing/skill.md) - For testing config
-- [Python Directory and Configuration](../../directory-and-configuration/skill.md) - For project setup
+- [Python Django Models](../models/SKILL.md) - For model configuration
+- [Python Testing Excellence](../../testing/SKILL.md) - For testing config
+- [Python Directory and Configuration](../../directory-and-configuration/SKILL.md) - For project setup
 
 ---
 

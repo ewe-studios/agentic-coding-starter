@@ -862,9 +862,9 @@ See `examples/` directory for detailed guides:
 
 ## Related Skills
 
-- [Python Testing Excellence](../../testing/skill.md) - For pytest fundamentals
-- [Python Django Models](../python-django-models/skill.md) - For model testing patterns
-- [Python Django Configuration](../python-django-configuration/skill.md) - For configuration testing
+- [Python Testing Excellence](../../testing/SKILL.md) - For pytest fundamentals
+- [Python Django Models](../models/SKILL.md) - For model testing patterns
+- [Python Django Configuration](../configuration/SKILL.md) - For configuration testing
 
 ---
 

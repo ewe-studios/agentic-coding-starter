@@ -753,4 +753,4 @@ def test_organization_get_or_create():
 
 ---
 
-*Related: See `skill.md` for complete Django testing guide*
+*Related: See `SKILL.md` for complete Django testing guide*

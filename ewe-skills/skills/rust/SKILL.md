@@ -11,13 +11,19 @@ metadata:
   tags: [rust, clean-code, best-practices, testing, async, configuration]
 tools: []
 files:
-  - implementation/skill.md: "Clean implementation patterns with proper documentation and error handling"
-  - testing/skill.md: "Testing excellence with real code validation and property-based testing"
-  - async/skill.md: "Async/await and Tokio patterns for non-blocking I/O"
-  - directory-and-configuration/skill.md: "Project setup, toolchain installation, and configuration"
+  - implementation/SKILL.md: "Clean implementation patterns with proper documentation and error handling"
+  - testing/SKILL.md: "Testing excellence with real code validation and property-based testing"
+  - tokio/SKILL.md: "Async/await and Tokio patterns for non-blocking I/O"
+  - directory-and-configuration/SKILL.md: "Project setup, toolchain installation, and configuration"
 ---
 
 # Rust Clean Code
+
+## Repeatable checks
+
+If an example becomes a repeatable check, add it to the workbench `checks/` directory.
+The check contract is in `letsbegin/Coordinator.md` section 7 and `letsbegin/templates/check.md`.
+Do not embed a one-off script in this skill.
 
 ## ⚡ Fast Check Workflow
 
@@ -29,7 +35,7 @@ Also:
 2. Use derive_more for custom errors and its supplied capabilities
 3. Preferrably unless specified not to, use foundation_errstack for ewe_platform projects.
 4. Unless the user indicates, no clippy, cargo checks, build errors are pre-existing, fix it (some dead_code suppression is allowed, confirm with users) but everything else should be fixed and not suppresed.
-5. Before the first build, set where Cargo writes its outputs (`CARGO_TARGET_DIR`, and `CARGO_HOME` for the registry). Ask the user for the location when it is not set. See `directory-and-configuration/skill.md`, section "Build Output Location (mandatory)".
+5. Before the first build, set where Cargo writes its outputs (`CARGO_TARGET_DIR`, and `CARGO_HOME` for the registry). Ask the user for the location when it is not set. See `directory-and-configuration/SKILL.md`, section "Build Output Location (mandatory)".
 
 ---
 ## Overview
@@ -45,27 +51,27 @@ All sub-skills are approved and ready for use. Each can be read independently ba
 **Choose based on your current task:**
 
 **Project Setup & Configuration:**
-1. **Setting up new project** → [`directory-and-configuration/skill.md`](directory-and-configuration/skill.md)
-2. **Installing Rust toolchain** → [`directory-and-configuration/skill.md`](directory-and-configuration/skill.md)
+1. **Setting up new project** → [`directory-and-configuration/SKILL.md`](directory-and-configuration/SKILL.md)
+2. **Installing Rust toolchain** → [`directory-and-configuration/SKILL.md`](directory-and-configuration/SKILL.md)
 
 **Writing Code:**
-3. **Implementing features** → [`implementation/skill.md`](implementation/skill.md)
-4. **Documenting code** → [`implementation/skill.md`](implementation/skill.md)
-5. **Error handling** → [`implementation/skill.md`](implementation/skill.md)
+3. **Implementing features** → [`implementation/SKILL.md`](implementation/SKILL.md)
+4. **Documenting code** → [`implementation/SKILL.md`](implementation/SKILL.md)
+5. **Error handling** → [`implementation/SKILL.md`](implementation/SKILL.md)
 
 **Testing:**
-6. **Writing/reviewing tests** → [`testing/skill.md`](testing/skill.md)
-7. **Property-based testing** → [`testing/skill.md`](testing/skill.md)
+6. **Writing/reviewing tests** → [`testing/SKILL.md`](testing/SKILL.md)
+7. **Property-based testing** → [`testing/SKILL.md`](testing/SKILL.md)
 
 **Async Programming:**
-8. **Working with async/await** → [`async/skill.md`](async/skill.md)
-9. **Using Tokio runtime** → [`async/skill.md`](async/skill.md)
-10. **Non-blocking I/O** → [`async/skill.md`](async/skill.md)
+8. **Working with async/await** → [`tokio/SKILL.md`](tokio/SKILL.md)
+9. **Using Tokio runtime** → [`tokio/SKILL.md`](tokio/SKILL.md)
+10. **Non-blocking I/O** → [`tokio/SKILL.md`](tokio/SKILL.md)
 
 ## Sub-Skills Reference
 
 ### 1. Directory and Configuration
-**Path**: [`directory-and-configuration/skill.md`](directory-and-configuration/skill.md)
+**Path**: [`directory-and-configuration/SKILL.md`](directory-and-configuration/SKILL.md)
 
 Install Rust toolchain, configure projects, and set up proper directory structure. Covers:
 - Complete Rust toolchain installation
@@ -73,7 +79,7 @@ Install Rust toolchain, configure projects, and set up proper directory structur
 - Cargo.toml and .cargo/config.toml configuration
 
 ### 2. Clean Implementation
-**Path**: [`implementation/skill.md`](implementation/skill.md)
+**Path**: [`implementation/SKILL.md`](implementation/SKILL.md)
 
 Write clean, well-documented Rust code with proper error handling and no_std/std support. Covers:
 - WHY/WHAT/HOW documentation patterns
@@ -83,7 +89,7 @@ Write clean, well-documented Rust code with proper error handling and no_std/std
 - no_std compatibility
 
 ### 3. Testing Excellence
-**Path**: [`testing/skill.md`](testing/skill.md)
+**Path**: [`testing/SKILL.md`](testing/SKILL.md)
 
 Write proper, clear tests that validate both valid and invalid inputs with explicit assertions. Covers:
 - Unit tests, integration tests, benchmarks
@@ -93,7 +99,7 @@ Write proper, clear tests that validate both valid and invalid inputs with expli
 - Docker and testcontainers for integration testing
 
 ### 4. Async Code with Tokio
-**Path**: [`tokio/skill.md`](toki/skill.md)
+**Path**: [`tokio/SKILL.md`](tokio/SKILL.md)
 
 Write robust async/await code using tokio with proper non-blocking patterns. Covers:
 - Using tokio as async runtime
@@ -113,7 +119,7 @@ Write robust async/await code using tokio with proper non-blocking patterns. Cov
 
 ## Related Skills
 
-- [`dst-tokio-rust`](../dst-tokio-rust/skill.md) - Distributed systems and Tokio patterns (builds on async sub-skill)
+- [`dst-tokio-rust`](tokio/dst/SKILL.md) - Distributed systems and Tokio patterns (builds on the async sub-skill)
 
 ---
 

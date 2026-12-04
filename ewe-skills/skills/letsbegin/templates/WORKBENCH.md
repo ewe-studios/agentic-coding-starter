@@ -20,6 +20,16 @@ stack: [rust]
 
 Update this table when the order changes. The coordinator runs the first unit whose prerequisites are complete.
 
+## Skills
+
+The coordinator copies the rows from `letsbegin/skills.md` that this workbench needs.
+It gives an agent only the skills its task needs.
+All paths are relative to `.agents/ewe-skills/skills/`.
+
+| Skill | Path | Use when |
+| --- | --- | --- |
+| <name> | <path> | <reason> |
+
 ## Gates
 
 - A task check passes before a dependent story starts.

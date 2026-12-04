@@ -59,8 +59,10 @@ Think of it as a "Constitution" for AI agents working on your project - a compre
 
 Install `ewe-skills` from the `ewe-studios` marketplace. The plugin provides the `letsbegin` coordinator for workbenches, stories, tasks, and checks.
 
-Both marketplaces point to `ewe-skills/`. Each client discovers the skills in `ewe-skills/skills/`.
-Add `ewe-skills/skills/<name>/SKILL.md` for each skill you want to publish. The marketplaces need no entry for each skill.
+Both marketplaces point to `ewe-skills/`. A skill is a directory with a `SKILL.md` file.
+Claude Code scans one level under `skills/` and reads the `skills` list in `.claude-plugin/plugin.json`.
+Codex scans the `skills/` tree recursively.
+Add each nested skill directory to the Claude `skills` list so it shows up in both clients.
 
 ### Codex
 
@@ -295,6 +297,7 @@ Follow the template in `.agents/templates/AGENT-DOCUMENTATION-template.md`.
 | **agents/main-agent.md** | Main agent orchestration workflow | If you're Main Agent |
 | **agents/implementation.md** | Implementation agent workflow | If you're Implementation Agent |
 | **ewe-skills/skills/letsbegin/SKILL.md** | Workbench coordinator: tasks, stories, and checks | When starting or resuming a workbench |
+| **ewe-skills/skills/letsbegin/skills.md** | Map of every skill, its path, and when to use it | When spawning an agent or choosing a skill |
 
 ## 🤝 Contributing to the Framework
 
@@ -344,6 +347,7 @@ Repository: https://github.com/ewe-studios/agentic-coding-starter
 - **[AGENTS.md](./AGENTS.md)** - Start here! Entry point for all agents
 - **[templates/START-template.md](./templates/START-template.md)** - Specification workflow
 - **[ewe-skills/skills/letsbegin/SKILL.md](./ewe-skills/skills/letsbegin/SKILL.md)** - Run a workbench with tasks, stories, and checks
+- **[ewe-skills/skills/letsbegin/skills.md](./ewe-skills/skills/letsbegin/skills.md)** - Map every skill to the task that needs it
 
 ## 📜 License
 
@@ -355,7 +359,7 @@ Developed by [Ewe Studios](https://github.com/ewe-studios) for consistent, high-
 
 ---
 
-**Version**: 7.0.0
+**Version**: 7.1.0
 **Last Updated**: 2026-12-04
 **Repository**: https://github.com/ewe-studios/agentic-coding-starter
 

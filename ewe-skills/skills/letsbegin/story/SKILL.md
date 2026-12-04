@@ -200,8 +200,23 @@ Explore a second case when it helps define a limit. Review the law with the owne
 
 Write the feature after you agree on its laws and scenarios.
 Write one Gherkin `Rule` for each law in the feature document. Keep the related scenarios in that document.
-Use `Given` for the situation, `When` for the action, and `Then` for the observable result.
+Use the law statement in the `Rule` line. Do not repeat the law ID; the `Laws` table holds it.
+Use `Given` for the context before the trigger, `When` for the trigger, and `Then` for the observable result.
 Use `And` for another condition or result. Describe the experience in language the person would use.
+
+Do not fix a value in the scenario when the value is not the behaviour.
+Name the role of the value: "the configured owner address", "the correct secret", "an incorrect secret".
+The test or the scenario DSL chooses the concrete value.
+Use a literal only when the literal is the behaviour: a boundary, a format rule, or the exact case the scenario is about.
+Do not name the interface. Say "enters the email address", not "types into the email field".
+Use "I" for one actor. Name the actors when two people interact.
+
+`Given` and `When` are not "state versus action". They are context versus trigger.
+A step can change state in either block. Choose by the scenario's purpose, not by whether the step changes state.
+Put the action under test in `When`. Do not hide it in `Given`.
+If a step is only a precondition, prefer `Given`. If it is part of the event under test, `When` is fine.
+Keep one trigger block. The `Then` observes the result of that block.
+The `Then` never repeats the action. It asserts on the state that the `When` produced.
 
 For example, an owner says, “I want to lend my tools and still know which ones belong to me.”
 Ask, “When Lee lends Jo a drill, what changes for each person?”

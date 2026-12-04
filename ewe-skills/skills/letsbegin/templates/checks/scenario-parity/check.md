@@ -38,6 +38,7 @@ python3 .workbenches/<name>/checks/03-scenario-parity/check.py \
 
 - `scenario has no test`: add the test or remove the scenario.
 - `test has no scenario`: add the scenario or remove the test.
+- `scenario has no steps`: the scenario body is empty. Remove the scenario or add steps that assert.
 - `scenario matches more than one test`: the names are too close. Rename one.
 - `scenario and test names differ too much`: the names describe different things. Rename the test to the scenario.
 

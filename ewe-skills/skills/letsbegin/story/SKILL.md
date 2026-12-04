@@ -217,7 +217,8 @@ Put the action under test in `When`. Do not hide it in `Given`.
 If a step is only a precondition, prefer `Given`. If it is part of the event under test, `When` is fine.
 Keep one trigger block. The `Then` observes the result of that block.
 The `Then` never repeats the action. It asserts on the state that the `When` produced.
-Every step does something. A step that makes a claim asserts it. Do not write an empty step.
+Every claim has at least one assertion. Never write an empty step.
+If a step only sets context, assert that context. If it has nothing to assert, remove it.
 
 For example, an owner says, “I want to lend my tools and still know which ones belong to me.”
 Ask, “When Lee lends Jo a drill, what changes for each person?”

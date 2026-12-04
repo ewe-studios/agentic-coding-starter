@@ -1,6 +1,6 @@
 {
   "name": "ewe-skills",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Run a workbench. Coordinate tasks, stories, and checks with letsbegin.",
   "license": "MIT",
   "skills": "./skills/"

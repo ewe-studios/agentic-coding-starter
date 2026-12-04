@@ -13,7 +13,8 @@ The annotation marks the whole scenario. The method body holds the Given, When, 
 The story and spec-by-example skills now state the Gherkin roles (context versus trigger), ban
 fixed values that are not the behaviour, and show the scenario DSL. The local DSL is preferred.
 The shared DSL and the spec methods are the alternatives.
-Every step asserts its claim. An empty step is invalid.
+Every claim has at least one assertion. Never write an empty step.
+The scenario-parity check rejects an empty scenario body.
 The scenario-parity check matches `#[scenario]`.
 
 **CHANGED:** `ewe_specs` 0.2.0 renames `#[when]` to `#[scenario]`.

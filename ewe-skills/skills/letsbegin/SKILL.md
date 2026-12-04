@@ -25,10 +25,11 @@ If the owner already named the work, use their words. Do not ask again.
 Then:
 
 1. Read [Coordinator.md](Coordinator.md). Follow it.
-2. Find the workbench in `.workbenches/`.
-3. If the workbench does not exist, create it from `templates/` with the steps in `Coordinator.md`.
-4. Read `WORKBENCH.md`, `progress.md`, and `learnings.md`.
-5. Tell the owner the next unit and the checks it needs. Start that unit.
+2. Read [skills.md](skills.md). It lists every skill, its path, and when to use it.
+3. Find the workbench in `.workbenches/`.
+4. If the workbench does not exist, create it from `templates/` with the steps in `Coordinator.md`.
+5. Read `WORKBENCH.md`, `progress.md`, and `learnings.md`.
+6. Tell the owner the next unit and the checks it needs. Start that unit.
 
 ## The three units
 

@@ -48,7 +48,7 @@ If the workbench does not exist, create it:
 6. Create the first task from `templates/task.md`:
    - `tasks/01-map-the-feature-matrix/task.md`, for a Rust repository.
    - `tasks/01-map-the-checks/task.md`, for another stack.
-7. Fill `WORKBENCH.md` with the purpose, the order, and the gates.
+7. Fill `WORKBENCH.md` with the purpose, the order, the gates, and the skills from `skills.md`.
 8. Fill `progress.md` with the first unit.
 9. Add the research approval hook, if the owner agrees. See section 9.
 
@@ -100,12 +100,16 @@ Order rules:
 5. A story does not close until its checks pass.
 6. A new task can enter the order when the owner agrees. Record it in `WORKBENCH.md`.
 
+For the chosen unit, read `skills.md` and select the skills that the unit needs.
+Write them to `WORKBENCH.md` under `## Skills` if they are not there.
+Give the worker and each check agent only the skills that their task needs.
+
 ## 5. Run a task
 
 Load [tasks/SKILL.md](tasks/SKILL.md). Follow it.
 
 1. Read `tasks/<xx-task>/task.md`.
-2. Give the task to a worker with the scope, the files, the checks, and the done-when.
+2. Give the task to a worker with the scope, the files, the steps, the checks, the done-when, and the skill paths from `WORKBENCH.md` that apply.
 3. Review the worker's report against the done-when.
 4. Run the task checks through a fresh agent.
 5. Record the result in `progress.md`.
@@ -120,13 +124,14 @@ Load [story/SKILL.md](story/SKILL.md). Follow it. Load [story/spec-by-example/SK
 2. Agree the release order and write `RELEASE.md`.
 3. For each story:
    - Ask the owner the questions. One open question at a time.
-   - Spawn a fresh agent to gather the facts. It reads the code, the tests, and the references. It returns evidence, not a design.
-   - Give the agreed answers and the evidence to a writer agent. The writer writes `STORY.md` and the features from those records only.
-   - Spawn a fresh review agent with no conversation history. Give it the agreed examples, the scenarios, the laws, the research, and the executable specification. It reports mismatches. It does not edit.
+   - Spawn a fresh agent to gather the facts. Give it the skills for the stack and the facts it must gather. It reads the code, the tests, and the references. It returns evidence, not a design.
+   - Give the agreed answers and the evidence to a writer agent. Give it `story/SKILL.md`, `story/spec-by-example/SKILL.md`, and the language implementation and test skills. The writer writes `STORY.md` and the features from those records only.
+   - Spawn a fresh review agent with no conversation history. Give it the agreed examples, the scenarios, the laws, the research, the executable specification, and the verification skills. It reports mismatches. It does not edit.
    - Fix every mismatch before the next step.
 4. For each feature:
    - Write the feature document and its executable specification.
    - Create the feature checks in the story's `checks/` directory.
+   - Give the worker the language implementation and test skills.
    - Run the feature checks through a fresh agent.
    - Fix every failure. Rerun the check in a new fresh agent.
 5. After the last feature:
@@ -164,6 +169,7 @@ The coordinator gives the agent only:
 - the path to `check.md`
 - the workbench path and the unit identifier
 - the files or commit under test
+- the skill paths from `WORKBENCH.md` that the check needs
 - the evidence format
 
 The agent runs the commands. It reports `pass` or `fail`, the exact output, and the exit code.
@@ -173,7 +179,21 @@ The coordinator records the report. The coordinator cannot mark a check passed w
 If a check fails, the owning worker fixes the cause. Then a new fresh agent reruns the check.
 Do not reuse the earlier agent and do not waive the check.
 
-## 9. Research approval
+## 9. Skills map
+
+`skills.md` lists every skill, its path, and when to use it.
+The coordinator uses the map in four places:
+
+1. When it creates the workbench, it selects the skills for the stack and writes them to `WORKBENCH.md` under `## Skills`.
+2. When it chooses a unit, it selects the skills that the unit needs.
+3. When it spawns a worker, it gives the worker only the skill paths that the task needs. It states why.
+4. When it spawns a check agent, it gives the skill paths only when the check needs them.
+
+Do not give an agent every skill. A short list of the right skills is better than a long list.
+The agent reads each named file before it starts.
+All paths are relative to `.agents/ewe-skills/skills/`.
+
+## 10. Research approval
 
 Every research note needs evidence that the owner approved it and understood it.
 Use the quote-plus-hash rule:
@@ -226,7 +246,7 @@ To add the hook, merge this into `.claude/settings.json`:
 
 The hook reads the tool input from standard input. It blocks a write to a note under a `research/` directory when the approval check fails.
 
-## 10. progress.md
+## 11. progress.md
 
 `progress.md` holds the active unit only. It states:
 
@@ -239,7 +259,7 @@ The hook reads the tool input from standard input. It blocks a write to a note u
 When the unit closes, remove its entry. Record the lasting result in `WORKBENCH.md` and `learnings.md`.
 Do not grow `progress.md` into a history. The history is in the commits and `learnings.md`.
 
-## 11. learnings.md
+## 12. learnings.md
 
 `learnings.md` holds the lifetime record. Put an index at the top:
 
@@ -253,8 +273,11 @@ Do not grow `progress.md` into a history. The history is in the commits and `lea
 
 Put the detail under a matching `## L1` section.
 Write one idea in each learning. State the cause and the effect. An agent can scan the index and read only the rows it needs.
+Write only a non-obvious finding. Keep it to one or two lines. Use an arrow for cause → effect.
+Show a short example only when it makes the finding clearer. Link the source, the check, or the commit.
+Do not write a diary. A learning that does not help a later agent is noise.
 
-## 12. Commit and push
+## 13. Commit and push
 
 Commit each verified unit. Keep the commit atomic.
 Use the owner's project rules for the branch, the message, and the push.
@@ -262,14 +285,14 @@ Never add artificial-intelligence (AI) attribution.
 
 If a commit fails a hook or a check, fix the cause. Do not bypass the check.
 
-## 13. Failure handling
+## 14. Failure handling
 
 - A failed check goes back to the worker that owns the unit.
 - A missing prerequisite becomes its own task. Do not hide it in a story.
 - A decision that changes a settled record goes back to the owner. Update every affected record after agreement.
 - A bug found outside the unit becomes a GitHub issue with a severity. Do not expand the unit silently.
 
-## 14. Future
+## 15. Future
 
 A later workbench will make this process deterministic.
 A new crate in `ewe_platform` will execute the steps through the agentic capabilities of `foundation_ai`.

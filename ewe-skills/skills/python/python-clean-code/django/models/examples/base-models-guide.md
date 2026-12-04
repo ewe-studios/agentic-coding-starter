@@ -588,4 +588,4 @@ def test_effective_time_range__is_effective():
 
 ---
 
-*Related: See `skill.md` for complete Django models guide*
+*Related: See `SKILL.md` for complete Django models guide*

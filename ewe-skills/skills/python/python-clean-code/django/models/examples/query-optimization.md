@@ -624,4 +624,4 @@ def test_post_list__without_optimization__has_n_plus_1():
 
 ---
 
-*Related: See `skill.md` for complete Django models guide*
+*Related: See `SKILL.md` for complete Django models guide*

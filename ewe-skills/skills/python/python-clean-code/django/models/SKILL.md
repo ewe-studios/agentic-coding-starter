@@ -880,9 +880,9 @@ See `examples/` directory for detailed guides:
 
 ## Related Skills
 
-- [Python Testing Excellence](../../../testing/skill.md) - For testing patterns
-- [Python Clean Implementation](../../../implementation/skill.md) - For code quality
-- [Python Directory and Configuration](../python-directory-and-configuration/skill.md) - For project setup
+- [Python Testing Excellence](../../testing/SKILL.md) - For testing patterns
+- [Python Clean Implementation](../../implementation/SKILL.md) - For code quality
+- [Python Directory and Configuration](../../directory-and-configuration/SKILL.md) - For project setup
 
 ---
 

@@ -715,9 +715,9 @@ See `examples/` directory for detailed guides:
 
 ## Related Skills
 
-- [Python gRPC Protobuf](../protobuf/skill.md) - For protobuf patterns
-- [Python Django Models](../../django/models/skill.md) - For Django integration
-- [Python Testing Excellence](../../testing/skill.md) - For testing patterns
+- [Python gRPC Protobuf](../protobuf/SKILL.md) - For protobuf patterns
+- [Python Django Models](../../django/models/SKILL.md) - For Django integration
+- [Python Testing Excellence](../../testing/SKILL.md) - For testing patterns
 
 ---
 

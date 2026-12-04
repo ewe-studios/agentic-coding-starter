@@ -30,8 +30,8 @@ Read this when **writing async/await code with asyncio** (not sync or tests). Th
 - Async testing patterns
 
 **Do NOT read this for:**
-- Synchronous code → See [implementation](../implementation/skill.md)
-- Testing patterns → See [testing](../testing/skill.md)
+- Synchronous code → See [implementation](../implementation/SKILL.md)
+- Testing patterns → See [testing](../testing/SKILL.md)
 
 ---
 
@@ -575,8 +575,8 @@ See `examples/` directory for working code:
 
 ## Related Skills
 
-- [Python Clean Implementation](../implementation/skill.md) - For sync implementation patterns
-- [Python Testing Excellence](../testing/skill.md) - For testing async code
+- [Python Clean Implementation](../implementation/SKILL.md) - For sync implementation patterns
+- [Python Testing Excellence](../testing/SKILL.md) - For testing async code
 
 ---
 

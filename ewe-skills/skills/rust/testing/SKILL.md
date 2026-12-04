@@ -34,7 +34,7 @@ files:
 
 ## When to Use This Skill
 
-Read this skill when **writing or reviewing tests**. For implementation patterns, see [rust-clean-implementation](../implementation/skill.md). For async code, see [rust-with-async-code](../async/skill.md).
+Read this skill when **writing or reviewing tests**. For implementation patterns, see [rust-clean-implementation](../implementation/SKILL.md). For async code, see [rust-with-async-code](../tokio/SKILL.md).
 
 ---
 
@@ -131,23 +131,11 @@ be scattered in a shared top-level folder that hides which crate they belong to.
 
 ## 🔧 Mandatory Workflow Principles
 
-### 🚨 ONE Test at a Time (CRITICAL)
+### 🚨 One Test at a Time
 
-**⚠️ MANDATORY:** Write ONE test, make it pass, THEN move to next test.
-
-**TDD Cycle:**
-```
-🔴 Write ONE test → Verify FAILS → Implement → Verify PASSES → Refactor
-                              ↓ ONLY THEN
-🔴 Write NEXT test → ...
-```
-
-**Never:**
-- ❌ Write multiple tests at once
-- ❌ Generate test file with all tests
-- ❌ Skip ahead before current test passes
-
-📖 **Complete TDD workflow:** [Test-Driven Development](../../test-driven-development/skill.md)
+Read [Test-Driven Development](../../systemic-implementation/test-driven-development/SKILL.md).
+It owns the cycle and the rules for one test at a time.
+Do not repeat the cycle here.
 
 ### Always Update tests/mod.rs
 
@@ -357,5 +345,5 @@ Every test must have:
 
 ## 🔗 Related Skills
 
-- [rust-clean-implementation](../implementation/skill.md) - Implementation patterns and error handling
-- [rust-with-async-code](../async/skill.md) - Async code patterns and runtime management
+- [rust-clean-implementation](../implementation/SKILL.md) - Implementation patterns and error handling
+- [rust-with-async-code](../tokio/SKILL.md) - Async code patterns and runtime management

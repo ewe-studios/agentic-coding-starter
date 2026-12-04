@@ -8,13 +8,13 @@ Comprehensive documentation for implementing Deterministic Simulation Testing in
 |------|-------------|
 | [dst-rust-guide.md](./dst-rust-guide.md) | Main tutorial on DST concepts, the four pillars of determinism, and using libraries like turmoil/madsim |
 | [dst-internals-guide.md](./dst-internals-guide.md) | Deep dive into building your own DST framework from scratch |
-| [examples/basic-dst-setup.rs](./examples/basic-dst-setup.rs) | Complete working examples of DST test setups |
+| [examples/basic-dst-setup.rs](../examples/basic-dst-setup.rs) | Complete working examples of DST test setups |
 
 ## Quick Start
 
 1. **New to DST?** Start with [dst-rust-guide.md](./dst-rust-guide.md)
 2. **Want to build custom infrastructure?** Read [dst-internals-guide.md](./dst-internals-guide.md)
-3. **Need working code?** Check [examples/](./examples/)
+3. **Need working code?** Check [examples/](../examples/)
 
 ## The Four Pillars of Determinism
 
@@ -35,7 +35,7 @@ For reproducible distributed system tests, control these sources of non-determin
 
 ## Related Skill
 
-See the corresponding skill file for agent usage: [.agents/skills/dst-tokio-rust/skill.md](../../skills/dst-tokio-rust/skill.md)
+See the corresponding skill file for agent usage: [rust/tokio/dst/SKILL.md](../SKILL.md)
 
 ---
 

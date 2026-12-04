@@ -25,4 +25,4 @@ myservice/
 
 ---
 
-*Related: See skill.md for complete patterns*
+*Related: See SKILL.md for complete patterns*

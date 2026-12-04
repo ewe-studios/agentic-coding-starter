@@ -13,6 +13,12 @@ The coordinator owns the order and the checks. This skill owns the story discuss
 
 Help the owner explain what they want to make possible. Start with their words and their experience.
 
+## Read the assigned skills
+
+The coordinator gives you the skill paths from `WORKBENCH.md` `## Skills` that this story needs.
+Read each named file before you write or review the story.
+Do not read every skill. Read only the skills that the task needs.
+
 ## Record only settled work
 
 Discuss each idea, goal, story, feature, and research question with the owner before you record it.
@@ -166,7 +172,7 @@ Keep each feature document in `stories/<number>-<scope>/features/`. Name each on
 Keep their supporting evidence in `research/`.
 Keep the story's checks in `stories/<number>-<scope>/checks/`.
 The `## Checks` section of `STORY.md` lists each check in numeric order. It states the trigger: `during writing`, `after each feature`, or `after the story`.
-Create each check directory with a `check.md` and the scripts it needs.
+Create each check directory with the check contract in `../Coordinator.md` section 7.
 
 ## Define the terms together
 

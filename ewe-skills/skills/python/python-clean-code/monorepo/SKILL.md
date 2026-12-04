@@ -714,9 +714,9 @@ See `examples/` directory for detailed guides:
 
 ## Related Skills
 
-- [Python gRPC Services](../grpc/services/skill.md) - For service implementation
-- [Python gRPC Protobuf](../grpc/protobuf/skill.md) - For protobuf patterns
-- [Python Django Models](../django/models/skill.md) - For Django patterns
+- [Python gRPC Services](../grpc/services/SKILL.md) - For service implementation
+- [Python gRPC Protobuf](../grpc/protobuf/SKILL.md) - For protobuf patterns
+- [Python Django Models](../django/models/SKILL.md) - For Django patterns
 
 ---
 

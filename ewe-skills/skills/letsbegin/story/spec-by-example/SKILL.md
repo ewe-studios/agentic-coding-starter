@@ -297,8 +297,7 @@ Coverage is not the aim here, if we do our jobs well, we will get great test cov
 Start with behaviour-driven development (BDD). Write a failing scenario that captures a user outcome.
 Keep the scenario as a specification that runs as the system changes.
 
-Then use test-driven development. Write unit tests to guide the design and verify the code that makes the scenario pass.
-A unit test checks a small part of the implementation. It gives fast feedback on a return value, state change, or interaction.
+Then use [Test-Driven Development](../../../systemic-implementation/test-driven-development/SKILL.md). It owns the test cycle and the rules.
 
 Keep both checks when the overlap makes the result clearer or increases confidence. Let user outcomes guide which implementation details need unit tests.
 
@@ -384,7 +383,7 @@ The things I own and the things I do not own.
 ```
 
 List the checks in numeric order. State the trigger for each one: `during writing`, `after each feature`, or `after the story`.
-Create each check directory under `stories/<number>-<scope>/checks/` with a `check.md` and the scripts it needs.
+Create each check under `stories/<number>-<scope>/checks/` with the check contract in `../../Coordinator.md` section 7.
 
 ## The feature document
 

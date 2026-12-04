@@ -164,4 +164,4 @@ def test_place_order__insufficient_stock__raises_error(mocker):
 
 ---
 
-*Related: See `skill.md` for complete Django testing guide*
+*Related: See `SKILL.md` for complete Django testing guide*

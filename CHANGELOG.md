@@ -4,6 +4,39 @@ This file contains the version history for the `.agents/` directory.
 
 ---
 
+## 2026-12-04 - Skills Map
+
+**Skills:** letsbegin (coordinator)
+
+**WHAT:** Add `letsbegin/skills.md`, a map of every skill and the task that needs it.
+The coordinator selects the rows for the workbench and writes them to `WORKBENCH.md` under
+`## Skills`. It gives each spawned agent only the skill paths that its task needs.
+
+**CHANGED:** The workbench template gains a `## Skills` section. The story and task skills
+read the assigned skills. `rust/valtron/SKILL.md` now names the Valtron skill. Rust async
+references point to `rust/tokio/`. Stale Rust and Python cross-references are fixed.
+
+**REMOVED:** The `learning-documentation` skill. The workbench `learnings.md` guidance and
+the coordinator's learnings section replace it. Legacy `specifications/` paths and the
+artificial-intelligence attribution examples are gone from `implementation-practices`,
+`code-verification`, and `git-workflow`.
+
+**SIMPLIFIED:** The process skills keep their practices and point to the owning skill.
+`implementation-practices`, `rust/testing`, and `spec-by-example` point to
+`test-driven-development` for the cycle. `test-driven-development` is stack-neutral and points
+to the Rust and Python testing skills for the language detail. The check-creation steps live
+once, in `Coordinator.md` section 7 and `templates/check.md`.
+
+**DISCOVERY:** Every skill file is now `SKILL.md`. The Claude manifest lists each nested
+skill directory. Codex scans the `skills/` tree recursively.
+
+**INDEXES:** Add group indexes for `systemic-implementation`, `systemic-verification`,
+`mobile-designing`, `games`, and `researching`. Each index states which sub-skill to read
+and in what order. The Python Django and gRPC groups keep their index in
+`python-clean-code/SKILL.md`.
+
+---
+
 ## 2026-12-04 - Workbench Coordinator
 
 **Skills:** letsbegin (coordinator), letsbegin-story, letsbegin-task

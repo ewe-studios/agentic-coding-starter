@@ -535,24 +535,14 @@ routine, is in [examples/build-storage.md](examples/build-storage.md).
 
 ## Verification
 
-After setup, verify everything works:
+After setup, run the Rust stack check in the workbench:
 
 ```bash
-# Check formatting
-cargo fmt --check
-
-# Run lints
-cargo clippy
-
-# Build project
-cargo build
-
-# Run tests
-cargo test
-
-# Build documentation
-cargo doc --open
+checks/10-stack-rust/run.sh <crate>
 ```
+
+It runs format, lint, test, and the feature sweep.
+The check contract is in `letsbegin/Coordinator.md` section 7.
 
 ---
 
@@ -591,8 +581,8 @@ See `examples/` directory for detailed guides:
 
 ## Related Skills
 
-- [Rust Clean Implementation](../implementation/skill.md) - For writing code
-- [Rust Testing Excellence](../testing/skill.md) - For testing
+- [Rust Clean Implementation](../implementation/SKILL.md) - For writing code
+- [Rust Testing Excellence](../testing/SKILL.md) - For testing
 
 ---
 

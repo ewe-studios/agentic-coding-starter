@@ -38,4 +38,4 @@ uv add --dev pytest       # Add dev dependency
 
 ---
 
-*Related: See skill.md for complete workflows*
+*Related: See SKILL.md for complete workflows*

@@ -206,7 +206,7 @@ The borrower changes when the owner lends the drill. The drill still belongs to 
 Keep each feature document in `stories/<number>-<scope>/features/`. Name each one `<number>-<feature>.md`.
 Keep their supporting evidence in `research/`.
 Keep the story's checks in `stories/<number>-<scope>/checks/`.
-The `## Checks` section of `STORY.md` lists each check in numeric order. It states the trigger: `during writing`, `after each feature`, or `after the story`.
+The `## Checks` section of `STORY.md` lists each story check in numeric order. It states the trigger: `during-writing`, `after-feature`, or `after-story`. Workbench checks live in the workbench `checks/` directory.
 Create each check directory with the check contract in `../Coordinator.md` section 7.
 
 ## Define the terms together

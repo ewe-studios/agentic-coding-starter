@@ -14,6 +14,7 @@ Use this table in each feature. State the file for each item.
 | DSL structs | `tests/` | The test's business language. |
 | Test actor names (for example `Actor::Lee`) | `tests/` | Test data. The test maps each name to a production identifier. |
 | Test values (secrets, addresses, ids) | `tests/` | Test data. |
+| Alias helper | `tests/support.rs` | Test data unique in the run. |
 | Service-only tests | `tests/` | Unit or integration tests. |
 | External-system port trait | `src/` | The production boundary for a system outside the SUT. |
 | External-system stub | `tests/stubs/` | The test adapter. It records requests and returns a programmed response. |
@@ -52,8 +53,8 @@ Show the code in four blocks. Label each block with its path.
 ```
 
 The protocol trait is not a production interface. The service trait is.
-The protocol driver is not the business interface. It implements the business
-interface, or a protocol trait that extends it, to reach the system under test.
+The protocol driver is a separate adapter. It drives the system under test. It
+implements the protocol trait. The protocol trait may extend the service trait.
 
 ## Test isolation
 

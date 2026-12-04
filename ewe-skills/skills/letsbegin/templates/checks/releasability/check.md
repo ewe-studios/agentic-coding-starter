@@ -18,8 +18,10 @@ marker runs every build. It turns red when the code is fixed.
 
 This check finds:
 
-- an ignored or skipped test;
+- an ignored or skipped test, including a non-strict `xfail`, `@unittest.skip`,
+  and `describe.skip`, `context.skip`, or `suite.skip`;
 - a commented-out test;
+- a discarded result in a test;
 - `continue-on-error` on a CI job;
 - a test exclusion filter in a CI command.
 
@@ -49,9 +51,13 @@ python3 .workbenches/<name>/checks/09-releasability/check.py <repo>
   strict expected-failure marker. The marker runs every build.
 - `a skipped test`: remove the skip. Use an expected-failure marker for a known
   gap.
+- `a non-strict expected failure`: use `xfail(strict=True)` or remove the marker.
+- `a skipped unittest test` or `a skipped test`: remove the skip.
 - `a CI test exclusion`: remove the filter. Run the test.
 - `continue-on-error`: remove it. A failing test fails the job.
 - `a commented-out test`: delete the comment or restore the test.
+- `a discarded result in a test`: assert the result or handle the error. Do not
+  use `let _ =` around a step.
 
 Do not remove a test to make this check pass.
 

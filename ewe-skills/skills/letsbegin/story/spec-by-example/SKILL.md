@@ -326,7 +326,7 @@ Use "I" for one actor. Name the actors when two people interact.
 ## Isolation
 
 Each test creates its own data. It does not share writable data with another test.
-The DSL aliases each value. An alias is unique in the run. The same test must pass twice against the same system. Tests must pass in parallel.
+The DSL aliases each value. Each alias instance gives a value unique in the run. Two tests in one run never collide. The same test must pass twice against the same system. Tests must pass in parallel.
 
 The scenario names the role. The DSL maps the role to an alias:
 
@@ -354,7 +354,7 @@ impl<'a, D: OwnershipProtocol> OwnershipDsl<'a, D> {
 }
 ```
 
-`Alias` is test infrastructure under `tests/`. It creates a unique value for each run, such as `owner-4f2a@example.test`.
+`Alias` is test infrastructure under `tests/`. Each alias instance gives a unique value, such as `owner-4f2a-01@example.test`.
 Use a fixed literal only when the literal is the behaviour: a boundary, a format rule, or the exact case.
 Do not clean up after a test. The next run uses fresh aliases.
 
@@ -367,22 +367,37 @@ An external system sits outside the system under test. The feature uses a port t
 The test supplies a stub. The stub holds the programmed response and records what the system sent.
 
 ```rust
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MailError;
+
 pub trait MailSender {
-    fn send(&mut self, mail: Mail);
+    fn send(&mut self, mail: Mail) -> Result<(), MailError>;
 }
 
 pub struct MailStub {
     sent: Vec<Mail>,
+    response: Result<(), MailError>,
+}
+
+impl MailStub {
+    pub fn respond_with(&mut self, response: Result<(), MailError>) {
+        self.response = response;
+    }
+
+    pub fn sent(&self) -> &[Mail] {
+        &self.sent
+    }
 }
 
 impl MailSender for MailStub {
-    fn send(&mut self, mail: Mail) {
+    fn send(&mut self, mail: Mail) -> Result<(), MailError> {
         self.sent.push(mail);
+        self.response.clone()
     }
 }
 ```
 
-The DSL pre-programs the response before the action. The stub answers from that response.
+The DSL calls `respond_with` before the action. The stub answers from that response.
 A stub is a translator, not a simulation of the external system.
 
 ## Scenario DSL
@@ -395,9 +410,9 @@ not repeat the action.
 Every claim has at least one assertion. A `given_` method asserts the context. A `when_` method performs the action and captures its result.
 A `then_` method asserts the observation. Never write an empty method. A step with zero assertions is wrong; remove it or assert the claim.
 
-The story spec is generic over the protocol trait. The protocol driver implements the service trait
-and the protocol state. A spec over the service trait alone is a unit or integration test, not a
-story spec.
+The story spec is generic over the protocol trait. The protocol driver implements the protocol
+trait. The protocol trait may extend the service trait. A spec over the service trait alone is a
+unit or integration test, not a story spec.
 
 ### Shared steps (default)
 
@@ -503,9 +518,11 @@ in the step.
 
 ```rust
 async fn await_mail_for(&mut self, actor: Actor) -> Result<Mail, DriverError> {
-    timeout(self.timeout, self.mail_for(actor))
-        .await
-        .map_err(|_| DriverError::Timeout)?
+    match timeout(self.timeout, self.mail_for(actor)).await {
+        Ok(Ok(mail)) => Ok(mail),
+        Ok(Err(error)) => Err(error),
+        Err(_) => Err(DriverError::Timeout),
+    }
 }
 ```
 
@@ -528,6 +545,7 @@ The driver waits for the concluding event, not for the send.
 - Our Specifications may include technical details that are relevant to the problem but never the details of the solution, they help  us precisely talk about the user, their outcomes and the behaviour that makes that possible in the system.
 - Write each scenario first. Keep it small, simple, and fast to run. It must be easy to write, read, and follow. A small scenario keeps its test small. A large scenario is a bad smell.
 - Run scenarios against the real system. Stub only the systems outside its boundary.
+- Never discard a result. `let _ =` around a step hides a failure. Assert the result or handle the error.
 - Use the scenarios to guide development and define when the feature is complete.
 - Ensure your scenarios cover both positive and negative parts 
 - Ensure they generally tests for a specific outcome, its rare to test different outcomes together infact its discoverage because single outcomes means generally there is one reason to fail.
@@ -676,16 +694,16 @@ I can manage the platform without a tenant account. The platform still has no te
 
 | Order | Check | Trigger | Purpose |
 | --- | --- | --- | --- |
-| 01 | research-approval | during writing | Every research note has the owner's approval. |
-| 02 | <feature-check> | after each feature | <the behaviour the check proves> |
-| 03 | <story-check> | after the story | <the outcome the check proves> |
+| 01 | research-approval | during-writing | Every research note has the owner's approval. |
+| 02 | <feature-check> | after-feature | <the behaviour the check proves> |
+| 03 | <story-check> | after-story | <the outcome the check proves> |
 
 ## Authority and boundaries
 
 The things I own and the things I do not own.
 ```
 
-List the checks in numeric order. State the trigger for each one: `during writing`, `after each feature`, or `after the story`.
+List the story checks in numeric order. State the trigger for each one: `during-writing`, `after-feature`, or `after-story`. Workbench checks live in the workbench `checks/` directory; `WORKBENCH.md` lists their order.
 Create each check under `stories/<number>-<scope>/checks/` with the check contract in `../../Coordinator.md` section 7.
 
 ## The feature document
@@ -700,7 +718,7 @@ Each feature document has these sections, in this order.
 6. `Invariants`: the laws that are true at every moment.
 7. `Verification`: the decision for each check. List the deterministic checks first. List the agentic checks last.
 8. `Code layout`: where the production code and the test code live.
-9. `Implementation`: the expectations and the executable specification. Show every scenario's test.
+9. `Implementation`: the expectations and the executable specification. Show every scenario's test. The template below shows two scenarios as the pattern; repeat it for each scenario.
 
 State each check exactly. Do not write guidance in the feature.
 For each check, give the setup, the action, and the expected observation.
@@ -738,7 +756,12 @@ Feature: Establish the platform owner
       Given the platform is ready with no owner or tenant
       And I am signed in and hold the token for my eligible setup
       When I claim ownership with that token
-      Then setup grants me sole platform administration authority and closes while the platform has zero tenants
+      Then setup grants me sole platform administration authority
+
+    Scenario: Ownership closes first-time setup
+      Given I have just claimed ownership with my token
+      When I check the ownership state
+      Then first-time setup is closed
 
   Rule: An incorrect secret cannot start setup
 
@@ -777,14 +800,20 @@ Feature: Establish the platform owner
       Given the platform is ready and has no owner
       And Lee and Jo each hold the token for their eligible setup
       When Lee and Jo claim ownership together
-      Then one claim succeeds and the other fails with setup closed under the sole winner
+      Then exactly one claim succeeds
+
+    Scenario: The losing concurrent claim is rejected
+      Given the platform is ready and has no owner
+      And Lee and Jo each hold the token for their eligible setup
+      When Lee and Jo claim ownership together
+      Then the other claim fails with OwnershipClosed
 
   Rule: First-time setup uses a startup-only secret
 
-    Scenario: Setup stores no deployer secret or used flag
+    Scenario: Setup does not reveal the setup secret
       Given the platform is ready and I am signed in and hold the token for my eligible setup
       When I complete first-time setup
-      Then stored ownership contains neither the setup secret, its hash, or a separate used flag
+      Then my owner view contains no setup secret
 ```
 
 ## Verbs (actions)
@@ -849,8 +878,14 @@ The deterministic checks run first. The agentic checks run last.
 **Formal proof.** Answer this question for the feature: can Lean or Bend prove a law? Record the tool, the law, and the result. If neither applies, state why.
 For example: Not applicable. We assessed Lean and Bend. The laws are access rules that the executable specification checks.
 
-**Protocol driver checks.** A business behaviour has one concrete interface. The interface states the expected behaviour.
-For example, the `Establish the platform owner` feature has this interface:
+**Protocol driver checks.** These are three different things:
+
+- `OwnerService` is the production contract. The production implementation implements it.
+- `OwnerProtocol` is the test seam in `tests/protocol_drivers/`. It may extend `OwnerService` with the state that the specification observes.
+- `HttpOwnerProtocolDriver`, `RpcOwnerProtocolDriver`, and `PageOwnerProtocolDriver` are protocol drivers. They drive the system under test. Each implements `OwnerProtocol`, so it also implements `OwnerService`.
+
+The specification binds to `OwnerProtocol`. It never binds to `OwnerService` or to a driver type.
+For example, the `Establish the platform owner` feature has these interfaces:
 
 ```rust
 pub trait OwnerService {
@@ -867,16 +902,21 @@ pub trait OwnerService {
 
     fn read_owner(&self) -> OwnerView;
 }
+
+pub trait OwnerProtocol: OwnerService {
+    fn is_signed_in(&self, actor: Actor) -> bool;
+    fn sent_mail(&self) -> Vec<SetupMail>;
+}
 ```
 
-The `Ownership` service implements this trait. The specification calls it in process.
-`HttpOwnerDriver`, `RpcOwnerDriver`, and `PageOwnerDriver` also implement it.
-The executable specification uses any implementation.
+The `Ownership` service implements `OwnerService`.
+The three protocol drivers implement `OwnerProtocol`.
+The executable specification uses any driver.
 See the [Rust example](examples/rust.md) and the [Python example](examples/python.md) for the code.
 
-**Stack tools.** `cargo check` and `cargo clippy` run locally and in CI. Run `cargo hack check --feature-powerset` locally before you push. CI runs the same check.
+**Stack checks.** The stack check runs format, lint, tests, and the feature sweep. The exact commands are in the check's `check.md`.
 
-**Syntax tree checks.** A Tree-sitter check rejects a direct write to the owner record. It runs locally and in CI.
+**Structure checks.** The structure check rejects a direct write to the owner record. The exact command is in the check's `check.md`.
 
 #### Agentic behaviour checks
 
@@ -933,6 +973,35 @@ pub trait OwnerService {
 ```
 
 The domain types, `OwnerAddress`, `SetupSecret`, `SetupToken`, `OwnerView`, and `OwnerError`, also live in `src/`.
+
+### `tests/support.rs`
+
+```rust
+use std::sync::atomic::{AtomicU64, Ordering};
+
+/// A unique value for this run.
+pub struct Alias(String);
+
+impl Alias {
+    pub fn new(name: &str) -> Self {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let suffix = NEXT.fetch_add(1, Ordering::Relaxed);
+        Self(format!("{name}-{suffix}"))
+    }
+
+    pub fn email(&self, domain: &str) -> String {
+        format!("{}@{domain}", self.0)
+    }
+
+    pub fn secret(&self) -> String {
+        format!("{}-secret", self.0)
+    }
+
+    pub fn wrong_secret(&self) -> String {
+        format!("{}-wrong", self.0)
+    }
+}
+```
 
 ### `tests/`
 

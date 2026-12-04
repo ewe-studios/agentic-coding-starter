@@ -21,6 +21,12 @@ CODE_PATTERNS = [
     (re.compile(r"#\[ignore"), "an ignored Rust test"),
     (re.compile(r"@pytest\.mark\.skip|pytest\.skip\("), "a skipped pytest test"),
     (
+        re.compile(r"@pytest\.mark\.xfail(?!\([^)]*\bstrict\s*=\s*True\b)"),
+        "a non-strict expected failure",
+    ),
+    (re.compile(r"@unittest\.skip\b"), "a skipped unittest test"),
+    (re.compile(r"\b(describe|context|suite)\.skip\("), "a skipped test"),
+    (
         re.compile(r"@Ignore\b|\bxit\(|\bit\.skip\(|\btest\.skip\(|\bxit\b"),
         "a skipped test",
     ),
@@ -36,6 +42,13 @@ CODE_PATTERNS = [
     (
         re.compile(r"^\s*#\s*def\s+test_", re.MULTILINE),
         "a commented-out Python test",
+    ),
+]
+
+TEST_ONLY_PATTERNS = [
+    (
+        re.compile(r"let\s+_\s*=\s*[A-Za-z_][A-Za-z0-9_]*\."),
+        "a discarded result in a test",
     ),
 ]
 
@@ -82,7 +95,10 @@ def main(argv: list[str]) -> int:
         if any(part in SKIP_DIRECTORIES for part in path.parts):
             continue
         if path.suffix in CODE_SUFFIXES:
-            problems.extend(scan(path, CODE_PATTERNS))
+            patterns = list(CODE_PATTERNS)
+            if "tests" in path.parts:
+                patterns.extend(TEST_ONLY_PATTERNS)
+            problems.extend(scan(path, patterns))
         elif path.suffix in {".yml", ".yaml"} and ".github" in path.parts:
             problems.extend(scan(path, [(CI_PATTERN, "a CI test exclusion")]))
 

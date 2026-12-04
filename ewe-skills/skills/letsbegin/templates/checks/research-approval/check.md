@@ -1,6 +1,6 @@
 ---
 id: research-approval
-trigger: workbench
+trigger: during-writing
 order: 01
 scope: every research note
 severity: high

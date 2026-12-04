@@ -775,6 +775,7 @@ The domain types, `OwnerAddress`, `SetupSecret`, `SetupToken`, `OwnerView`, and 
 ### `tests/`
 
 The executable specification lives in `tests/`. It uses the service trait from `src/`.
+Put the protocol trait and each protocol driver in `tests/protocol_drivers/`.
 
 ```rust
 use ewe_specs::{specification, scenario};

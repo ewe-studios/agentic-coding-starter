@@ -16,8 +16,9 @@ This file contains the version history for the `.agents/` directory.
 
 **LAYOUT:** Add `templates/code-layout.md` and `templates/checks/placement/`.
 `src/` holds the service trait, the domain types, the errors, the production identifiers, and the production implementation.
-`tests/` holds the protocol trait, the protocol driver, the spec, the DSL, the test actor names, and the test values.
-The feature template shows the code in two blocks, one for `src/` and one for `tests/`.
+`tests/` holds the spec, the DSL, the test actor names, and the test values.
+`tests/protocol_drivers/` holds the protocol trait and the protocol drivers, one file per protocol.
+The feature template shows the code in blocks for `src/`, `tests/protocol_drivers/`, and `tests/`.
 Errors use `derive_more`. The placement check fails test-only code in `src/`.
 
 ---

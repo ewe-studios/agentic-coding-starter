@@ -882,7 +882,7 @@ For example: Not applicable. We assessed Lean and Bend. The laws are access rule
 
 - `OwnerService` is the production contract. The production implementation implements it.
 - `OwnerProtocol` is the test seam in `tests/protocol_drivers/`. It may extend `OwnerService` with the state that the specification observes.
-- `HttpOwnerDriver`, `RpcOwnerDriver`, and `PageOwnerDriver` are protocol drivers. They drive the system under test. Each implements `OwnerProtocol`, so it also implements `OwnerService`.
+- `HttpOwnerProtocolDriver`, `RpcOwnerProtocolDriver`, and `PageOwnerProtocolDriver` are protocol drivers. They drive the system under test. Each implements `OwnerProtocol`, so it also implements `OwnerService`.
 
 The specification binds to `OwnerProtocol`. It never binds to `OwnerService` or to a driver type.
 For example, the `Establish the platform owner` feature has these interfaces:
@@ -910,7 +910,7 @@ pub trait OwnerProtocol: OwnerService {
 ```
 
 The `Ownership` service implements `OwnerService`.
-The three drivers implement `OwnerProtocol`.
+The three protocol drivers implement `OwnerProtocol`.
 The executable specification uses any driver.
 See the [Rust example](examples/rust.md) and the [Python example](examples/python.md) for the code.
 

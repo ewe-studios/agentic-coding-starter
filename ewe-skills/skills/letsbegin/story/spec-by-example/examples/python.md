@@ -121,10 +121,10 @@ The other scenarios follow the same shape.
 SPEC = OwnershipSpec()
 
 DRIVERS = [
-    pytest.param(lambda: EntityOwnerDriver(), id="entity"),
-    pytest.param(lambda: HttpOwnerDriver(BASE_URL), id="http"),
-    pytest.param(lambda: RpcOwnerDriver(CHANNEL), id="rpc"),
-    pytest.param(lambda: PageOwnerDriver(PAGE), id="page"),
+    pytest.param(lambda: EntityOwnerProtocolDriver(), id="entity"),
+    pytest.param(lambda: HttpOwnerProtocolDriver(BASE_URL), id="http"),
+    pytest.param(lambda: RpcOwnerProtocolDriver(CHANNEL), id="rpc"),
+    pytest.param(lambda: PageOwnerProtocolDriver(PAGE), id="page"),
 ]
 
 

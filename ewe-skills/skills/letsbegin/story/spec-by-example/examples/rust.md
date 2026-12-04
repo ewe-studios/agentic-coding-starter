@@ -205,10 +205,10 @@ macro_rules! ownership_spec_tests {
 ### Use it
 
 ```rust
-ownership_spec_tests!(entity, EntityOwnerDriver, EntityOwnerDriver::new());
-ownership_spec_tests!(http, HttpOwnerDriver, HttpOwnerDriver::new(BASE_URL));
-ownership_spec_tests!(rpc, RpcOwnerDriver, RpcOwnerDriver::new(CHANNEL));
-ownership_spec_tests!(page, PageOwnerDriver, PageOwnerDriver::new(PAGE));
+ownership_spec_tests!(entity, EntityOwnerProtocolDriver, EntityOwnerProtocolDriver::new());
+ownership_spec_tests!(http, HttpOwnerProtocolDriver, HttpOwnerProtocolDriver::new(BASE_URL));
+ownership_spec_tests!(rpc, RpcOwnerProtocolDriver, RpcOwnerProtocolDriver::new(CHANNEL));
+ownership_spec_tests!(page, PageOwnerProtocolDriver, PageOwnerProtocolDriver::new(PAGE));
 ```
 
 `cargo test` runs 12 cases: 4 protocol drivers × 3 scenarios.
@@ -241,15 +241,15 @@ use ewe_specs::Fixture;
 
 pub struct HttpFixture {
     ctx: Ctx,
-    protocol_driver: HttpOwnerDriver,
+    protocol_driver: HttpOwnerProtocolDriver,
 }
 
 impl Fixture for HttpFixture {
-    type ProtocolDriver = HttpOwnerDriver;
+    type ProtocolDriver = HttpOwnerProtocolDriver;
 
     fn setup() -> Self {
         let ctx = Ctx::new();
-        let protocol_driver = HttpOwnerDriver::new(BASE_URL);
+        let protocol_driver = HttpOwnerProtocolDriver::new(BASE_URL);
         Self { ctx, protocol_driver }
     }
 

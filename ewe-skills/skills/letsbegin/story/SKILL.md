@@ -29,6 +29,21 @@ The story moves from the vague to the concrete in this order:
 Do not start at step 5. The examples and their narratives make the behaviours concrete.
 The protocol driver is last. It is not a story, a feature, or a behaviour.
 
+## The specification is frozen
+
+The agreed story, examples, narratives, activities, behaviours, and scenarios
+define what done means. Once the owner agrees to them, they are frozen.
+Implementation changes the system to meet them. Implementation never changes
+them.
+
+Only the owner can revise a story, an example, or a scenario. The owner must
+identify the new behaviour or the correction and ask for the revision. Never
+revise the specification on your own. If it is wrong, stop and report it to the
+coordinator.
+
+The [spec-lock check](../templates/checks/spec-lock/check.md) records the agreed
+files and proves that they did not change.
+
 ## Read the assigned skills
 
 The coordinator gives you the skill paths from `WORKBENCH.md` `## Skills` that this story needs.

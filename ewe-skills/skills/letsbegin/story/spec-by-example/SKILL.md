@@ -39,6 +39,26 @@ The owner must recognise every item in the record.
 If an item was not discussed, remove it.
 The owner must understand every item.
 
+## The specification is frozen
+
+The agreed story, examples, scenarios, feature document, and executable
+specification define what done means. Once the owner agrees, they are frozen.
+Implementation changes the system until the specification passes. Implementation
+never changes the specification.
+
+Only the owner can revise a story, an example, or a scenario. The owner must
+identify the new behaviour or the correction and ask for the revision. An agent
+never revises the specification on its own.
+
+The coordinator locks the agreed files with the
+[spec-lock check](../../templates/checks/spec-lock/check.md) before implementation.
+The lock records the commit, the git blob, and the SHA-256 of each file. The
+check fails when a locked file changes, when a later commit touches it, or when
+the working tree differs.
+
+A wrong specification goes to the owner. Do not edit it to make the
+implementation pass.
+
 ## The review law
 
 After you write a feature, start a fresh agent with new context.
@@ -62,7 +82,9 @@ Ask it to check these points:
 6. The specification contains no research the owner did not see and accept.
 
 The review agent does not edit. It reports each mismatch.
-You fix every mismatch before you hand off the feature.
+You fix every mismatch before the owner agrees and before you set the spec lock.
+After the lock, a mismatch goes to the owner. The worker does not edit a locked
+specification.
 Do not record research the owner did not see. If you did not share it, say so. Never claim the owner accepted it.
 
 ## Examples

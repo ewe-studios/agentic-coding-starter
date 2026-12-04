@@ -30,6 +30,11 @@ once, in `Coordinator.md` section 7 and `templates/check.md`.
 **DISCOVERY:** Every skill file is now `SKILL.md`. The Claude manifest lists each nested
 skill directory. Codex scans the `skills/` tree recursively.
 
+**INDEXES:** Add group indexes for `systemic-implementation`, `systemic-verification`,
+`mobile-designing`, `games`, and `researching`. Each index states which sub-skill to read
+and in what order. The Python Django and gRPC groups keep their index in
+`python-clean-code/SKILL.md`.
+
 ---
 
 ## 2026-12-04 - Workbench Coordinator

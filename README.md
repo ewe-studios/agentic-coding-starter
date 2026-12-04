@@ -359,7 +359,7 @@ Developed by [Ewe Studios](https://github.com/ewe-studios) for consistent, high-
 
 ---
 
-**Version**: 7.1.0
+**Version**: 7.2.0
 **Last Updated**: 2026-12-04
 **Repository**: https://github.com/ewe-studios/agentic-coding-starter
 

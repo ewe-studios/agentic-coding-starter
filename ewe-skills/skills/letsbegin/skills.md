@@ -18,6 +18,8 @@ All paths are relative to `.agents/ewe-skills/skills/`.
 | lets-begin-story | `letsbegin/story/SKILL.md` | Discuss and write a story. |
 | spec-by-example | `letsbegin/story/spec-by-example/SKILL.md` | Write a story and its features. |
 | lets-begin-task | `letsbegin/tasks/SKILL.md` | Run a task outside a story. |
+| Systemic Implementation | `systemic-implementation/SKILL.md` | Choose the implementation skill. |
+| Systemic Verification | `systemic-verification/SKILL.md` | Choose the verification skill. |
 | Test-Driven Development (TDD) | `systemic-implementation/test-driven-development/SKILL.md` | Write a test before the code. |
 | Implementation Practices | `systemic-implementation/implementation-practices/SKILL.md` | Implement one item at a time. |
 | Code Verification | `systemic-verification/code-verification/SKILL.md` | Verify a change before a commit. |
@@ -58,6 +60,9 @@ All paths are relative to `.agents/ewe-skills/skills/`.
 
 | Skill | Path | Use when |
 | --- | --- | --- |
+| Mobile Designing | `mobile-designing/SKILL.md` | Choose the Android or iOS design skill. |
+| Games | `games/SKILL.md` | Choose a game design skill. |
+| Researching | `researching/SKILL.md` | Choose a research skill. |
 | android-material-design | `mobile-designing/android-material-design/SKILL.md` | Design an Android screen. |
 | ios-human-interface-design | `mobile-designing/ios-human-interface-design/SKILL.md` | Design an iPhone screen. |
 | Reference Art Direction | `games/reference-art-direction/SKILL.md` | Turn a reference image into design tokens. |

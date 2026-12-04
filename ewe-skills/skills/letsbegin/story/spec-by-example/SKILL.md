@@ -773,7 +773,7 @@ The implementation must meet these expectations:
 2. Every scenario passes.
 3. Every scenario tests the verbs.
 
-The executable specification below shows every scenario and its test.
+The executable specification below shows two scenarios. Each other scenario has the same shape.
 Review it against the scenarios and the laws.
 
 The service trait, the domain types, and the production implementation live in `src/`.
@@ -805,9 +805,36 @@ The domain types, `OwnerAddress`, `SetupSecret`, `SetupToken`, `OwnerView`, and 
 
 The executable specification lives in `tests/`. It uses the service trait from `src/`.
 Put the protocol trait and each protocol driver in `tests/protocol_drivers/`.
+The scenario calls the DSL and the shared step functions. It never calls the protocol driver directly.
 
 ```rust
-use ewe_specs::{specification, scenario};
+mod protocol_drivers;
+
+use ewe_specs::{scenario, specification};
+
+use crate::ownership::{OwnerError, SetupStarted};
+use protocol_drivers::owner::{
+    AcmeOwnerProtocolDriver, Actor, OwnerProtocol, OWNER_ADDRESS, SETUP_SECRET, WRONG_SECRET,
+};
+
+/// Shared steps. Each function does one thing.
+fn platform_is_ready_and_has_no_owner<D: OwnerProtocol>(driver: &mut D) {
+    assert_eq!(driver.read_owner().owner, None);
+}
+
+fn assert_signed_in<D: OwnerProtocol>(driver: &D, actor: Actor) {
+    assert!(driver.is_signed_in(actor));
+}
+
+fn start_setup<D: OwnerProtocol>(
+    driver: &mut D,
+    actor: Actor,
+    secret: &str,
+) -> SetupStarted {
+    driver
+        .start_setup(actor.user_id(), secret)
+        .expect("the setup starts")
+}
 
 pub struct OwnershipSpec<D> {
     protocol_driver: D,
@@ -816,64 +843,92 @@ pub struct OwnershipSpec<D> {
 #[specification(tests = ownership_spec_tests)]
 impl<D> OwnershipSpec<D>
 where
-    D: OwnerService,
+    D: OwnerProtocol,
 {
     pub fn new(protocol_driver: D) -> Self {
         Self { protocol_driver }
     }
 
-    pub fn run(&mut self) {
-        self.ownership_never_has_two_owners();
-        self.establish_owner_rejects_second_owner();
-        self.establish_owner_rejects_bad_secret();
+    #[scenario]
+    pub fn correct_secret_starts_mailbox_verification(&mut self) {
+        platform_is_ready_and_has_no_owner(&mut self.protocol_driver);
+
+        let mut dsl = MailboxDsl {
+            protocol_driver: &mut self.protocol_driver,
+            address: OWNER_ADDRESS,
+            secret: SETUP_SECRET,
+            setup: None,
+        };
+        dsl.and_i_am_signed_in_with_the_configured_owner_address();
+        dsl.when_i_start_setup_with_the_correct_secret();
+        dsl.then_my_setup_enters_mailbox_verification_at_the_address_i_entered();
+
+        struct MailboxDsl<'a, D> {
+            protocol_driver: &'a mut D,
+            address: &'static str,
+            secret: &'static str,
+            setup: Option<SetupStarted>,
+        }
+
+        impl<'a, D: OwnerProtocol> MailboxDsl<'a, D> {
+            fn and_i_am_signed_in_with_the_configured_owner_address(&mut self) {
+                assert_signed_in(self.protocol_driver, Actor::Lee);
+            }
+
+            fn when_i_start_setup_with_the_correct_secret(&mut self) {
+                self.setup = Some(start_setup(
+                    self.protocol_driver,
+                    Actor::Lee,
+                    self.secret,
+                ));
+            }
+
+            fn then_my_setup_enters_mailbox_verification_at_the_address_i_entered(&mut self) {
+                let setup = self.setup.as_ref().expect("the setup started");
+                assert_eq!(setup.recipient, self.address);
+            }
+        }
     }
 
     #[scenario]
-    pub fn ownership_never_has_two_owners(&mut self) {
-        self.protocol_driver
-            .establish_owner(
-                OwnerAddress::new("lee@example.com"),
-                SetupSecret::new(SETUP_SECRET),
-            )
-            .unwrap();
+    pub fn incorrect_secret_leaves_setup_open(&mut self) {
+        platform_is_ready_and_has_no_owner(&mut self.protocol_driver);
 
-        let second = self.protocol_driver.establish_owner(
-            OwnerAddress::new("jo@example.com"),
-            SetupSecret::new(SETUP_SECRET),
-        );
+        let mut dsl = WrongSecretDsl {
+            protocol_driver: &mut self.protocol_driver,
+            secret: WRONG_SECRET,
+        };
+        dsl.given_i_am_signed_in();
+        dsl.when_i_start_setup_with_an_incorrect_secret();
+        dsl.then_the_platform_rejects_setup_and_preserves_the_open_ownership_state();
 
-        assert_eq!(second, Err(OwnerError::OwnerExists));
-        assert_eq!(self.protocol_driver.read_owner().email, "lee@example.com");
-    }
+        struct WrongSecretDsl<'a, D> {
+            protocol_driver: &'a mut D,
+            secret: &'static str,
+        }
 
-    #[scenario]
-    pub fn establish_owner_rejects_second_owner(&mut self) {
-        self.protocol_driver
-            .establish_owner(
-                OwnerAddress::new("lee@example.com"),
-                SetupSecret::new(SETUP_SECRET),
-            )
-            .unwrap();
+        impl<'a, D: OwnerProtocol> WrongSecretDsl<'a, D> {
+            fn given_i_am_signed_in(&mut self) {
+                assert_signed_in(self.protocol_driver, Actor::Lee);
+            }
 
-        let second = self.protocol_driver.establish_owner(
-            OwnerAddress::new("jo@example.com"),
-            SetupSecret::new(SETUP_SECRET),
-        );
+            fn when_i_start_setup_with_an_incorrect_secret(&mut self) {
+                assert_eq!(
+                    self.protocol_driver
+                        .start_setup(Actor::Lee.user_id(), self.secret),
+                    Err(OwnerError::IncorrectSecret)
+                );
+            }
 
-        assert_eq!(second, Err(OwnerError::OwnerExists));
-        assert_eq!(self.protocol_driver.read_owner().email, "lee@example.com");
-    }
-
-    #[scenario]
-    pub fn establish_owner_rejects_bad_secret(&mut self) {
-        let result = self.protocol_driver.establish_owner(
-            OwnerAddress::new("lee@example.com"),
-            SetupSecret::new("wrong-secret"),
-        );
-
-        assert_eq!(result, Err(OwnerError::BadSecret));
+            fn then_the_platform_rejects_setup_and_preserves_the_open_ownership_state(&mut self) {
+                let owner = self.protocol_driver.read_owner();
+                assert_eq!(owner.owner, None);
+            }
+        }
     }
 }
+
+ownership_spec_tests!(acme, AcmeOwnerProtocolDriver, AcmeOwnerProtocolDriver::new());
 ```
 
 The full specification is in `tests/ownership_spec.rs`.

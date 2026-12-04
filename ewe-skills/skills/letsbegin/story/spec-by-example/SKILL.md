@@ -13,6 +13,18 @@ metadata:
 
 The chain is: goal -> examples -> narratives -> activities -> behaviours -> features -> executable specification -> protocol driver.
 
+## Language and platform
+
+The language skill owns the language rules. For Rust, read `rust/SKILL.md` (the index), then the
+sub-skill for the task: `rust/implementation/SKILL.md`, `rust/testing/SKILL.md`,
+`rust/tokio/SKILL.md`, or `rust/valtron/SKILL.md`.
+
+In `ewe_platform` or a related project, follow the platform rules as well. The Rust skills and the
+project `AGENTS.md` own them: `foundation_errstacks` for errors, `derive_more`, the `Ctx` bundle for
+side effects, tests in `tests/`, and the platform's continuous integration (CI) commands.
+
+The letsbegin skill does not repeat the language or platform rules. It points to them.
+
 This skill turns that story into these records:
 
 - `stories/<number>-<scope>/STORY.md`

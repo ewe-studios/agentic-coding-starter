@@ -65,6 +65,7 @@ Do not write a step that has no check or no observable result.
 ## Run a task
 
 1. Read `task.md` and the skill paths that the coordinator gives you from `WORKBENCH.md` `## Skills`.
+   For Rust code, read the Rust skill. In `ewe_platform` or a related project, follow the platform rules as well.
 2. Confirm the dependencies are complete. If one is missing, stop and make it a task.
 3. Give the work to a worker with the scope, the files, the steps, the done-when, and the skill paths that apply.
 4. Review the worker report against the done-when.

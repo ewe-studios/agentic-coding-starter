@@ -34,6 +34,7 @@ The protocol driver is last. It is not a story, a feature, or a behaviour.
 The coordinator gives you the skill paths from `WORKBENCH.md` `## Skills` that this story needs.
 Read each named file before you write or review the story.
 Do not read every skill. Read only the skills that the task needs.
+For Rust code, read the Rust skill. In `ewe_platform` or a related project, follow the platform rules as well.
 
 ## Record only settled work
 

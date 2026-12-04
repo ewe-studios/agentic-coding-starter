@@ -47,6 +47,7 @@ If the workbench does not exist, create it:
    - `templates/checks/git/` to `checks/04-git/`
    - `templates/checks/placement/` to `checks/05-placement/`
    - `templates/checks/spec-lock/` to `checks/06-spec-lock/`
+   - `templates/checks/mutation/` to `checks/07-mutation/`
 6. Create the first task from `templates/task.md`:
    - `tasks/01-map-the-feature-matrix/task.md`, for a Rust repository.
    - `tasks/01-map-the-checks/task.md`, for another stack.
@@ -149,6 +150,7 @@ Load [story/SKILL.md](story/SKILL.md). Follow it. Load [story/spec-by-example/SK
    - Fix every failure in the system. Never change a locked file to make the implementation pass.
    - If a locked specification cannot pass, stop. Report to the owner that changing the acceptance test would be the only way to make the implementation pass. The owner decides.
    - Rerun the check in a new fresh agent.
+   - Run the mutation check through a fresh agent. It lists every production operation, changes one at a time, and proves that the locked specification kills each change. A surviving change is a failure. Report it to the owner. Never change the locked specification.
 5. After the last feature:
    - Run the story checks in numeric order.
    - Record the result in `progress.md`.
@@ -173,6 +175,8 @@ blob, and the SHA-256 of each file.
 - A specification that appears wrong goes back to the owner. Report that
   changing the acceptance test would be the only way to make the implementation
   pass. Do not change it.
+- A surviving mutation means the specification does not prove an operation.
+  Report it to the owner. Do not change the locked specification.
 
 Run `checks/06-spec-lock/check.py check <repo> .workbenches/<name>/spec-lock.json`
 at every gate and before every commit that changes the system.

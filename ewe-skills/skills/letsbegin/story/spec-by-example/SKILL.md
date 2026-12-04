@@ -61,6 +61,10 @@ test would be the only way to make the implementation pass. State that changing
 the acceptance test to make the implementation pass is a violation. Do not
 change it.
 
+The mutation check changes each production operation and proves that the locked
+specification fails. A surviving mutation means the specification does not prove
+that operation. Report it to the owner.
+
 ## The review law
 
 After you write a feature, start a fresh agent with new context.

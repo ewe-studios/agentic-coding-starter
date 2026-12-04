@@ -226,6 +226,6 @@ Developed by [Ewe Studios](https://github.com/ewe-studios).
 
 ---
 
-**Version**: 8.1.1
+**Version**: 8.2.0
 **Last Updated**: 2026-12-04
 **Repository**: https://github.com/ewe-studios/ewe-skills

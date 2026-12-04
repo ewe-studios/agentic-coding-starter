@@ -100,6 +100,11 @@ Separate two kinds of verb:
 Expose the verbs through a small interface. A fat interface exposes more than the feature needs.
 A small interface forces a clear decision about the code and the driver.
 The driver uses the same interface.
+The service interface exposes only the verbs and their typed results. Do not add a method to it to
+fit a scenario or a test. Return a typed result, not a `bool`.
+The driver is a concrete test double that implements the service interface. The test uses the concrete
+driver and the DSL. Do not add a test-only trait or a fixture trait. Put the test controls on the
+concrete driver as inherent methods: sign-in state, inspection, and orchestration.
 
 ### Step 3: Define the scope
 
@@ -284,6 +289,9 @@ The DSL holds the state that the `When` produces. The `Then` asserts on that sta
 
 Every claim has at least one assertion. A `given_` method asserts the context. A `when_` method performs the action and captures its result.
 A `then_` method asserts the observation. Never write an empty method. A step with zero assertions is wrong; remove it or assert the claim.
+
+The service interface stays thin. It holds the verbs and their typed results. The driver implements it.
+The test controls are inherent methods on the concrete driver, not a trait.
 
 ### Local DSL (preferred)
 

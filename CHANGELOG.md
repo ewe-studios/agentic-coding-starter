@@ -17,7 +17,12 @@ Every claim has at least one assertion. Never write an empty step.
 The scenario-parity check rejects an empty scenario body.
 The scenario-parity check matches `#[scenario]`.
 
-**CHANGED:** `ewe_specs` 0.2.0 renames `#[when]` to `#[scenario]`.
+**INTERFACES:** The service interface is the production contract. It holds the verbs and their
+typed results. The driver is a concrete test double that implements it. The test controls are
+inherent methods on the driver. There is no test trait or fixture trait.
+`ewe_specs` 0.3.0 supports a concrete plain spec, so the spec can hold the concrete driver.
+
+**CHANGED:** `ewe_specs` 0.3.0 renames `#[when]` to `#[scenario]` and supports a concrete plain spec.
 
 ---
 

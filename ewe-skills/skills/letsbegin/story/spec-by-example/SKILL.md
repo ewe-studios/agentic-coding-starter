@@ -103,6 +103,7 @@ Expose the verbs through a small interface. A fat interface exposes more than th
 A small interface forces a clear decision about the code and the protocol driver.
 The service interface exposes only the verbs and their typed results. Do not add a method to it to
 fit a scenario or a test. Return a typed result, not a `bool`.
+Error types use `derive_more`: derive `Debug`, `Display`, and `Error` on the error enum.
 
 ### Step 3: Define the scope
 
@@ -737,7 +738,31 @@ Review it against the scenarios and the laws.
 The service trait, the domain types, and the production implementation live in `src/`.
 The protocol trait, the protocol driver, the spec, the DSL, and the test values live in `tests/`.
 
-### Executable specification that proves this
+### `src/`
+
+```rust
+/// The production interface. It lives in `src/`.
+pub trait OwnerService {
+    fn establish_owner(
+        &mut self,
+        address: OwnerAddress,
+        secret: SetupSecret,
+    ) -> Result<OwnershipEstablished, OwnerError>;
+
+    fn verify_address(
+        &mut self,
+        token: SetupToken,
+    ) -> Result<AddressVerified, OwnerError>;
+
+    fn read_owner(&self) -> OwnerView;
+}
+```
+
+The domain types, `OwnerAddress`, `SetupSecret`, `SetupToken`, `OwnerView`, and `OwnerError`, also live in `src/`.
+
+### `tests/`
+
+The executable specification lives in `tests/`. It uses the service trait from `src/`.
 
 ```rust
 use ewe_specs::{specification, scenario};

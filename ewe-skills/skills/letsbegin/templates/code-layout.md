@@ -6,11 +6,13 @@ Use this table in each feature. State the file for each item.
 | --- | --- | --- |
 | Service trait | `src/` | The production contract. |
 | Domain types and errors | `src/` | The production model. |
+| Production identifiers (for example `UserId`) | `src/` | The production model. |
 | Production implementation | `src/` | The system under test. |
 | Protocol trait | `tests/` | The test seam. It defines the state the specification observes. |
 | Protocol driver | `tests/` | The test adapter. It drives the system under test. |
 | Spec struct and `#[scenario]` methods | `tests/` | The executable specification. |
 | DSL structs | `tests/` | The test's business language. |
+| Test actor names (for example `Actor::Lee`) | `tests/` | Test data. The test maps each name to a production identifier. |
 | Test values (secrets, addresses, ids) | `tests/` | Test data. |
 | Service-only tests | `tests/` | Unit or integration tests. |
 
@@ -18,6 +20,20 @@ Use this table in each feature. State the file for each item.
 no protocol trait, no protocol driver, no DSL, and no test values.
 
 `tests/` holds the executable specification. It uses the service trait from `src/`.
+
+Show the code in two blocks. Label each block with its path.
+
+### `src/`
+
+```rust
+// The service trait, the domain types, and the production implementation.
+```
+
+### `tests/`
+
+```rust
+// The protocol trait, the protocol driver, the spec, the DSL, and the test values.
+```
 
 The protocol trait is not a production interface. The service trait is.
 The protocol driver is not the business interface. It implements the business

@@ -4,6 +4,28 @@ This file contains the version history for the `.agents/` directory.
 
 ---
 
+## 2026-12-04 - Workbench Coordinator
+
+**Skills:** letsbegin (coordinator), letsbegin-story, letsbegin-task
+
+**WHAT:** `letsbegin` is now a coordinator. It creates and guards a workbench under
+`.workbenches/<name>/`. A workbench holds `WORKBENCH.md`, `progress.md`, `learnings.md`,
+`stories/`, `tasks/`, `checks/`, and `tools/`.
+
+Stories and tasks are separate units. A story has a user outcome. A task is work outside a
+story outcome, such as continuous integration (CI), tooling, dependencies, migrations, and
+hooks. Every unit has runnable checks in numeric order. A fresh agent runs each check.
+
+The research approval check uses an exact owner quote, the session identifier, and a hash of
+the note body. It can run as a `PreToolUse` hook.
+
+**CHANGED:** The old `letsbegin/SKILL.md` moved to `letsbegin/story/SKILL.md`.
+`letsbegin/spec-by-example` moved to `letsbegin/story/spec-by-example`.
+New files: `letsbegin/Coordinator.md`, `letsbegin/tasks/SKILL.md`, and `letsbegin/templates/`.
+`specifications/` stays as a legacy record. New work uses `.workbenches/`.
+
+---
+
 ## 2026-11-11 - Story-Driven Specifications
 
 **Skills:** story-driven-specification (new), specifications-management (version 5.0)

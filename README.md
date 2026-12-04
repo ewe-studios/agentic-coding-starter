@@ -30,14 +30,14 @@ Think of it as a "Constitution" for AI agents working on your project - a compre
 │   ├── rust-verification.md
 │   └── ...                # Other agent types
 │
-├── skills/                # Reusable workflows and expertise
-│   ├── main-agent-orchestration/
-│   ├── implementation-practices/
-│   ├── test-driven-development/
-│   ├── code-verification/
-│   ├── rust-clean-code/
-│   ├── python-clean-code/
-│   └── ...                # Language-specific and domain skills
+├── ewe-skills/            # Plugin package
+│   └── skills/
+│       └── letsbegin/
+│           ├── SKILL.md       # Coordinator entry
+│           ├── Coordinator.md # Order, gates, checks
+│           ├── story/         # Story skill and spec-by-example
+│           ├── tasks/         # Task skill
+│           └── templates/     # Workbench, task, and check templates
 │
 └── templates/             # File templates for specifications, features, etc.
     ├── START-template.md
@@ -52,8 +52,42 @@ Think of it as a "Constitution" for AI agents working on your project - a compre
 |-----------|---------|-------------|
 | **`AGENTS.md`** | Entry point with agent registry | Read FIRST at session start |
 | **`agents/`** | Agent documentation (roles, workflows, skills) | Read YOUR agent file |
-| **`skills/`** | Reusable workflows, practices, and language standards | Read as specified by agent docs |
+| **`ewe-skills/skills/<name>/SKILL.md`** | Instructions for each plugin skill | Read as specified by agent docs |
 | **`templates/`** | File templates and examples | Use when creating specs/features |
+
+## Install the letsbegin plugin
+
+Install `ewe-skills` from the `ewe-studios` marketplace. The plugin provides the `letsbegin` coordinator for workbenches, stories, tasks, and checks.
+
+Both marketplaces point to `ewe-skills/`. Each client discovers the skills in `ewe-skills/skills/`.
+Add `ewe-skills/skills/<name>/SKILL.md` for each skill you want to publish. The marketplaces need no entry for each skill.
+
+### Codex
+
+Run these commands in a terminal.
+
+```sh
+codex plugin marketplace add ewe-studios/agentic-coding-starter
+codex plugin add ewe-skills@ewe-studios
+```
+
+Start a new session and enter `$ewe-skills:lets-begin`.
+
+### Claude Code
+
+Run these commands from the project directory.
+
+```sh
+claude plugin marketplace add ewe-studios/agentic-coding-starter
+claude plugin install ewe-skills@ewe-studios --scope project
+```
+
+Start a new session and enter `/ewe-skills:letsbegin`.
+
+### Install from a local checkout
+
+In either marketplace add command, replace `ewe-studios/agentic-coding-starter` with the absolute path to the checkout.
+Then run the plugin install command for your client.
 
 ## 🚀 Getting Started
 
@@ -96,12 +130,12 @@ You can bootstrap a new project with this framework in minutes:
 
    ---
 
-   👉 **Go to [`.agents/AGENTS.md`](./.agents/AGENTS.md)** to get started.
+   👉 **Go to [`AGENTS.md`](./AGENTS.md)** to get started.
    EOF
    ```
 
 5. **Customize for your project:**
-   - Edit `.agents/skills/*-clean-code/skill.md` to match your language preferences
+   - Add project skills at `.agents/ewe-skills/skills/<name>/SKILL.md`
    - Customize agent documentation in `.agents/agents/`
    - Create your first specification using templates in `.agents/templates/`
 
@@ -220,28 +254,28 @@ This ensures:
 
 ### Adding Language-Specific Skills
 
-Create new language skill directories:
+Create a directory for each language skill:
 
 ```bash
-.agents/skills/golang-clean-code/
-├── skill.md           # Language standards and patterns
+.agents/ewe-skills/skills/<name>/
+├── SKILL.md           # Language standards and patterns
 └── LEARNINGS.md       # Language-specific discoveries
 ```
 
-Follow the structure in existing language skills (rust-clean-code, python-clean-code).
+Use `ewe-skills/skills/letsbegin/SKILL.md` as a reference for the skill file structure.
 
 ### Creating Custom Skills
 
 When agents encounter knowledge gaps, they can create skills:
 
 ```bash
-.agents/skills/kubernetes-deployment/
-├── skill.md           # Documented knowledge
+.agents/ewe-skills/skills/<name>/
+├── SKILL.md           # Documented knowledge
 └── scripts/           # Optional helper scripts
     └── deploy.sh
 ```
 
-Skills must be approved before use (see `.agents/skills/skills-management/skill.md`).
+Skills must be approved before use.
 
 ### Adding Custom Agents
 
@@ -260,10 +294,7 @@ Follow the template in `.agents/templates/AGENT-DOCUMENTATION-template.md`.
 | **AGENTS.md** | Entry point with agent registry | Every session start |
 | **agents/main-agent.md** | Main agent orchestration workflow | If you're Main Agent |
 | **agents/implementation.md** | Implementation agent workflow | If you're Implementation Agent |
-| **skills/git-workflow/skill.md** | Commit and push requirements | Before any commit |
-| **skills/test-driven-development/skill.md** | TDD workflow (one test at a time) | Before writing code |
-| **skills/code-verification/skill.md** | Complete verification guide | Before verification |
-| **skills/[language]-clean-code/skill.md** | Language-specific standards | Before writing code in that language |
+| **ewe-skills/skills/letsbegin/SKILL.md** | Workbench coordinator: tasks, stories, and checks | When starting or resuming a workbench |
 
 ## 🤝 Contributing to the Framework
 
@@ -303,7 +334,7 @@ Repository: https://github.com/ewe-studios/agentic-coding-starter
 **Problem**: No skill file for your language
 
 **Solution**:
-1. Copy an existing language skill as template (e.g., rust-clean-code)
+1. Create `ewe-skills/skills/<name>/SKILL.md`
 2. Customize for your language's conventions
 3. Define verification workflow (test/lint/build commands)
 4. Add LEARNINGS.md section for future improvement
@@ -311,10 +342,8 @@ Repository: https://github.com/ewe-studios/agentic-coding-starter
 ## 📖 Further Reading
 
 - **[AGENTS.md](./AGENTS.md)** - Start here! Entry point for all agents
-- **[skills/README.md](./skills/README.md)** - Available skills and usage patterns
 - **[templates/START-template.md](./templates/START-template.md)** - Specification workflow
-- **[skills/main-agent-orchestration/skill.md](./skills/main-agent-orchestration/skill.md)** - Complete orchestration guide
-- **[skills/implementation-practices/skill.md](./skills/implementation-practices/skill.md)** - Implementation best practices
+- **[ewe-skills/skills/letsbegin/SKILL.md](./ewe-skills/skills/letsbegin/SKILL.md)** - Run a workbench with tasks, stories, and checks
 
 ## 📜 License
 
@@ -326,8 +355,8 @@ Developed by [Ewe Studios](https://github.com/ewe-studios) for consistent, high-
 
 ---
 
-**Version**: 6.0.0
-**Last Updated**: 2026-02-27
+**Version**: 7.0.0
+**Last Updated**: 2026-12-04
 **Repository**: https://github.com/ewe-studios/agentic-coding-starter
 
 ---

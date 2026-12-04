@@ -354,7 +354,7 @@ impl<'a, D: OwnershipProtocol> OwnershipDsl<'a, D> {
 }
 ```
 
-`Alias` creates a unique value for each run, such as `owner-4f2a@example.test`.
+`Alias` is test infrastructure under `tests/`. It creates a unique value for each run, such as `owner-4f2a@example.test`.
 Use a fixed literal only when the literal is the behaviour: a boundary, a format rule, or the exact case.
 Do not clean up after a test. The next run uses fresh aliases.
 
@@ -438,17 +438,18 @@ pub fn correct_secret_starts_mailbox_verification(&mut self) {
 
     struct MailboxDsl<'a, D> {
         protocol_driver: &'a mut D,
-        address: &'static str,
-        secret: &'static str,
+        address: String,
+        secret: String,
         setup: Option<SetupStarted>,
     }
 
     impl<'a, D: OwnershipProtocol> MailboxDsl<'a, D> {
         fn new(protocol_driver: &'a mut D) -> Self {
+            let alias = Alias::new("owner");
             Self {
                 protocol_driver,
-                address: OWNER_ADDRESS,
-                secret: SETUP_SECRET,
+                address: alias.email("example.test"),
+                secret: alias.secret(),
                 setup: None,
             }
         }
@@ -465,7 +466,7 @@ pub fn correct_secret_starts_mailbox_verification(&mut self) {
             self.setup = Some(pending_setup(
                 self.protocol_driver,
                 Actor::Lee,
-                self.secret,
+                &self.secret,
             ));
         }
 
@@ -526,7 +527,7 @@ The driver waits for the concluding event, not for the send.
 - Start each scenario with the system ready for use.
 - Our Specifications may include technical details that are relevant to the problem but never the details of the solution, they help  us precisely talk about the user, their outcomes and the behaviour that makes that possible in the system.
 - Write each scenario first. Keep it small, simple, and fast to run. It must be easy to write, read, and follow. A small scenario keeps its test small. A large scenario is a bad smell.
-- Run scenarios against the system or a simulation that represents production behaviour.
+- Run scenarios against the real system. Stub only the systems outside its boundary.
 - Use the scenarios to guide development and define when the feature is complete.
 - Ensure your scenarios cover both positive and negative parts 
 - Ensure they generally tests for a specific outcome, its rare to test different outcomes together infact its discoverage because single outcomes means generally there is one reason to fail.
@@ -941,13 +942,13 @@ The scenario calls the DSL and the shared step functions. It never calls the pro
 
 ```rust
 mod protocol_drivers;
+mod support;
 
 use ewe_specs::{scenario, specification};
 
 use crate::ownership::{OwnerError, SetupStarted};
-use protocol_drivers::owner::{
-    AcmeOwnerProtocolDriver, Actor, OwnerProtocol, OWNER_ADDRESS, SETUP_SECRET, WRONG_SECRET,
-};
+use crate::support::Alias;
+use protocol_drivers::owner::{AcmeOwnerProtocolDriver, Actor, OwnerProtocol};
 
 /// Shared steps. Each function does one thing.
 fn platform_is_ready_and_has_no_owner<D: OwnerProtocol>(driver: &mut D) {
@@ -985,24 +986,33 @@ where
     pub fn correct_secret_starts_mailbox_verification(&mut self) {
         platform_is_ready_and_has_no_owner(&mut self.protocol_driver);
 
-        let mut dsl = MailboxDsl {
-            protocol_driver: &mut self.protocol_driver,
-            address: OWNER_ADDRESS,
-            secret: SETUP_SECRET,
-            setup: None,
-        };
+        let mut dsl = MailboxDsl::new(&mut self.protocol_driver);
         dsl.and_i_am_signed_in_with_the_configured_owner_address();
         dsl.when_i_start_setup_with_the_correct_secret();
         dsl.then_my_setup_enters_mailbox_verification_at_the_address_i_entered();
 
         struct MailboxDsl<'a, D> {
             protocol_driver: &'a mut D,
-            address: &'static str,
-            secret: &'static str,
+            alias: Alias,
+            address: String,
+            secret: String,
             setup: Option<SetupStarted>,
         }
 
         impl<'a, D: OwnerProtocol> MailboxDsl<'a, D> {
+            fn new(protocol_driver: &'a mut D) -> Self {
+                let alias = Alias::new("owner");
+                let address = alias.email("example.test");
+                let secret = alias.secret();
+                Self {
+                    protocol_driver,
+                    alias,
+                    address,
+                    secret,
+                    setup: None,
+                }
+            }
+
             fn and_i_am_signed_in_with_the_configured_owner_address(&mut self) {
                 assert_signed_in(self.protocol_driver, Actor::Lee);
             }
@@ -1011,7 +1021,7 @@ where
                 self.setup = Some(start_setup(
                     self.protocol_driver,
                     Actor::Lee,
-                    self.secret,
+                    &self.secret,
                 ));
             }
 
@@ -1026,20 +1036,24 @@ where
     pub fn incorrect_secret_leaves_setup_open(&mut self) {
         platform_is_ready_and_has_no_owner(&mut self.protocol_driver);
 
-        let mut dsl = WrongSecretDsl {
-            protocol_driver: &mut self.protocol_driver,
-            secret: WRONG_SECRET,
-        };
+        let mut dsl = WrongSecretDsl::new(&mut self.protocol_driver);
         dsl.given_i_am_signed_in();
         dsl.when_i_start_setup_with_an_incorrect_secret();
         dsl.then_the_platform_rejects_setup_and_preserves_the_open_ownership_state();
 
         struct WrongSecretDsl<'a, D> {
             protocol_driver: &'a mut D,
-            secret: &'static str,
+            secret: String,
         }
 
         impl<'a, D: OwnerProtocol> WrongSecretDsl<'a, D> {
+            fn new(protocol_driver: &'a mut D) -> Self {
+                Self {
+                    protocol_driver,
+                    secret: Alias::new("owner").wrong_secret(),
+                }
+            }
+
             fn given_i_am_signed_in(&mut self) {
                 assert_signed_in(self.protocol_driver, Actor::Lee);
             }
@@ -1047,7 +1061,7 @@ where
             fn when_i_start_setup_with_an_incorrect_secret(&mut self) {
                 assert_eq!(
                     self.protocol_driver
-                        .start_setup(Actor::Lee.user_id(), self.secret),
+                        .start_setup(Actor::Lee.user_id(), &self.secret),
                     Err(OwnerError::IncorrectSecret)
                 );
             }

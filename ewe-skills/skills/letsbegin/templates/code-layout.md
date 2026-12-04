@@ -54,8 +54,7 @@ Show the code in four blocks. Label each block with its path.
 
 The protocol trait is not a production interface. The service trait is.
 The protocol driver is a separate adapter. It drives the system under test. It
-implements the protocol trait, which extends the service trait, or the service
-trait directly when the specification needs no extra observation.
+implements the protocol trait. The protocol trait may extend the service trait.
 
 ## Test isolation
 

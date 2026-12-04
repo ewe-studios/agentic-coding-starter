@@ -410,9 +410,9 @@ not repeat the action.
 Every claim has at least one assertion. A `given_` method asserts the context. A `when_` method performs the action and captures its result.
 A `then_` method asserts the observation. Never write an empty method. A step with zero assertions is wrong; remove it or assert the claim.
 
-The story spec is generic over the protocol trait. The protocol driver implements the service trait
-and the protocol state. A spec over the service trait alone is a unit or integration test, not a
-story spec.
+The story spec is generic over the protocol trait. The protocol driver implements the protocol
+trait. The protocol trait may extend the service trait. A spec over the service trait alone is a
+unit or integration test, not a story spec.
 
 ### Shared steps (default)
 
@@ -881,7 +881,7 @@ For example: Not applicable. We assessed Lean and Bend. The laws are access rule
 **Protocol driver checks.** These are three different things:
 
 - `OwnerService` is the production contract. The production implementation implements it.
-- `OwnerProtocol` is the test seam in `tests/protocol_drivers/`. It extends `OwnerService` with the state that the specification observes.
+- `OwnerProtocol` is the test seam in `tests/protocol_drivers/`. It may extend `OwnerService` with the state that the specification observes.
 - `HttpOwnerDriver`, `RpcOwnerDriver`, and `PageOwnerDriver` are protocol drivers. They drive the system under test. Each implements `OwnerProtocol`, so it also implements `OwnerService`.
 
 The specification binds to `OwnerProtocol`. It never binds to `OwnerService` or to a driver type.

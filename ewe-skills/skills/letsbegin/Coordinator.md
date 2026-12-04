@@ -45,6 +45,7 @@ If the workbench does not exist, create it:
    - `templates/checks/docs/` to `checks/02-docs/`
    - `templates/checks/scenario-parity/` to `checks/03-scenario-parity/`
    - `templates/checks/git/` to `checks/04-git/`
+   - `templates/checks/placement/` to `checks/05-placement/`
 6. Create the first task from `templates/task.md`:
    - `tasks/01-map-the-feature-matrix/task.md`, for a Rust repository.
    - `tasks/01-map-the-checks/task.md`, for another stack.

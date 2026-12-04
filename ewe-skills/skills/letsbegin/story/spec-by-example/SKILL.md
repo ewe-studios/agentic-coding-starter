@@ -543,7 +543,8 @@ Each feature document has these sections, in this order.
 5. `Laws`: the laws that every input and every sequence must obey.
 6. `Invariants`: the laws that are true at every moment.
 7. `Verification`: the decision for each check. List the deterministic checks first. List the agentic checks last.
-8. `Implementation`: the expectations and the executable specification. Show every scenario's test.
+8. `Code layout`: where the production code and the test code live.
+9. `Implementation`: the expectations and the executable specification. Show every scenario's test.
 
 State each check exactly. Do not write guidance in the feature.
 For each check, give the setup, the action, and the expected observation.
@@ -710,6 +711,18 @@ An agent runs all six scenarios against the page. It checks the owner badge, the
 
 An agent checks the change after the deterministic checks pass. It checks the style, the structure, the required features, and the coding rules in `AGENTS.md`.
 
+## Code layout
+
+| Item | Where | Why |
+| --- | --- | --- |
+| Service trait, domain types, production implementation | `src/` | Production code. |
+| Protocol trait, protocol driver, spec, DSL, test values | `tests/` | The executable specification. |
+
+`src/` holds production code only. It has no `#[scenario]`, no `#[specification]`,
+no protocol trait, no protocol driver, no DSL, and no test values.
+`tests/` holds the executable specification. It uses the service trait from `src/`.
+Use `templates/code-layout.md` for the full table.
+
 ## Implementation
 
 The implementation must meet these expectations:
@@ -720,6 +733,9 @@ The implementation must meet these expectations:
 
 The executable specification below shows every scenario and its test.
 Review it against the scenarios and the laws.
+
+The service trait, the domain types, and the production implementation live in `src/`.
+The protocol trait, the protocol driver, the spec, the DSL, and the test values live in `tests/`.
 
 ### Executable specification that proves this
 

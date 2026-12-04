@@ -14,6 +14,11 @@ This file contains the version history for the `.agents/` directory.
 
 **CHANGED:** `ewe_specs` 0.4.0 renames the driver to protocol driver (`Fixture::ProtocolDriver`, `protocol_driver`). The README explains protocol drivers and the business interface.
 
+**LAYOUT:** Add `templates/code-layout.md` and `templates/checks/placement/`.
+`src/` holds the service trait, the domain types, and the production implementation.
+`tests/` holds the protocol trait, the protocol driver, the spec, the DSL, and the test values.
+The placement check fails test-only code in `src/`.
+
 ---
 
 ## 2026-12-04 - Scenario DSL

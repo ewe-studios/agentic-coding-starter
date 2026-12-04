@@ -141,6 +141,8 @@ Load [story/SKILL.md](story/SKILL.md). Follow it. Load [story/spec-by-example/SK
    - Record them in the spec lock:
      ```bash
      python3 checks/06-spec-lock/check.py lock <repo> .workbenches/<name>/spec-lock.json \
+       --session-id <session-id> \
+       --approval-quote "<the owner's words that approve the specification>" \
        .workbenches/<name>/stories/<xx-story>/features/<xx-feature>.md \
        <executable specification files>
      ```
@@ -161,8 +163,7 @@ Load [story/SKILL.md](story/SKILL.md). Follow it. Load [story/spec-by-example/SK
    - Append each lasting finding to `learnings.md`.
    - Commit the verified story.
 
-The `## Checks` table in `STORY.md` lists every check in numeric order. It states the trigger for each one.
-The coordinator follows that table. A check that is not in the table does not exist.
+The `## Checks` table in `STORY.md` lists the story checks. The coordinator also reads the story's `checks/` directory and the workbench `checks/` directory. It runs every check whose trigger applies. A check in a directory does not need a row in the table.
 
 ### The specification is frozen
 
@@ -192,7 +193,7 @@ Each check has its own directory with a `check.md` and the scripts or tools it n
 
 `check.md` states:
 
-- the check number and the trigger: `after-feature`, `after-story`, or `workbench`
+- the check number and the trigger: `workbench`, `during-writing`, `after-feature`, or `after-story`
 - the purpose and the law or claim it falsifies
 - the prerequisites
 - the exact commands to run

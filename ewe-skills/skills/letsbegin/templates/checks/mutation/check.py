@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-USAGE = "usage: check.py verify <repo> <lock-file> <spec-lock-check.py>"
+USAGE = "usage: check.py verify <repo> <lock-file> <spec-lock-check.py> --report <report-file>"
 
 
 def git(root: Path, *args: str) -> subprocess.CompletedProcess:
@@ -23,11 +23,11 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 4 or argv[0] != "verify":
+    if len(argv) != 6 or argv[0] != "verify" or argv[4] != "--report":
         print(USAGE, file=sys.stderr)
         return 2
 
-    repo, lock_file, spec_lock = argv[1], argv[2], argv[3]
+    repo, lock_file, spec_lock, report = argv[1], argv[2], argv[3], Path(argv[5])
     root_result = git(Path(repo), "rev-parse", "--show-toplevel")
     if root_result.returncode != 0:
         print(f"not a git repository: {repo}", file=sys.stderr)
@@ -58,7 +58,21 @@ def main(argv: list[str]) -> int:
         print(lock.stdout.strip())
         return 1
 
-    print("mutation worktree clean; specification locked")
+    if not report.is_file():
+        print(f"problem: no mutation report: {report}")
+        return 1
+    lines = report.read_text(encoding="utf-8", errors="replace").splitlines()
+    killed = [line for line in lines if line.lower().startswith("killed:")]
+    survived = [line for line in lines if line.lower().startswith("survived:")]
+    if not killed:
+        print("problem: the report has no killed mutation")
+        return 1
+    if survived:
+        for line in survived:
+            print(f"problem: {line}")
+        return 1
+
+    print("mutation worktree clean; specification locked; report has no survivors")
     return 0
 
 

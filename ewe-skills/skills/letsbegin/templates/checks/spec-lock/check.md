@@ -31,6 +31,7 @@ change to the specification.
 ## Prerequisites
 
 - The owner agreed to the feature document and its executable specification.
+- The owner's approval is a user message in the session transcript.
 - The agreed files are committed.
 - The worktree is clean for those files.
 - `git` and `python3` are available.
@@ -42,6 +43,8 @@ Lock the agreed files once, after the owner agrees:
 ```bash
 python3 .workbenches/<name>/checks/06-spec-lock/check.py lock <repo> \
   .workbenches/<name>/spec-lock.json \
+  --session-id <session-id> \
+  --approval-quote "<the owner's words that approve the specification>" \
   .workbenches/<name>/stories/<xx-story>/features/<xx-feature>.md \
   tests/<feature>_spec.rs \
   tests/protocol_drivers/<feature>.rs
@@ -74,6 +77,10 @@ Use `--commit <sha>` with `lock` when the agreed files are not at `HEAD`.
 - `the locked commit is not an ancestor of HEAD`: the history moved. Relock from
   the commit that the owner approved.
 - `missing in the working tree` or `not tracked by git`: restore the file.
+- `the approval quote is not a user message`: the owner did not ask for this
+  revision. Stop. Do not relock.
+- `lock requires --session-id and --approval-quote from the owner`: add the
+  owner's approval quote and the session identifier.
 - `uncommitted change`: commit the agreed file before you lock it.
 
 A failure is never a reason to edit the locked file. Report to the owner that

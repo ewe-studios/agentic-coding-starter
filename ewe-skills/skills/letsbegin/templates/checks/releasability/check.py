@@ -21,6 +21,12 @@ CODE_PATTERNS = [
     (re.compile(r"#\[ignore"), "an ignored Rust test"),
     (re.compile(r"@pytest\.mark\.skip|pytest\.skip\("), "a skipped pytest test"),
     (
+        re.compile(r"@pytest\.mark\.xfail(?!\([^)]*\bstrict\s*=\s*True\b)"),
+        "a non-strict expected failure",
+    ),
+    (re.compile(r"@unittest\.skip\b"), "a skipped unittest test"),
+    (re.compile(r"\b(describe|context|suite)\.skip\("), "a skipped test"),
+    (
         re.compile(r"@Ignore\b|\bxit\(|\bit\.skip\(|\btest\.skip\(|\bxit\b"),
         "a skipped test",
     ),
@@ -40,7 +46,10 @@ CODE_PATTERNS = [
 ]
 
 TEST_ONLY_PATTERNS = [
-    (re.compile(r"let\s*_?\s*=\s*self\."), "a discarded result in a test"),
+    (
+        re.compile(r"let\s+_\s*=\s*[A-Za-z_][A-Za-z0-9_]*\."),
+        "a discarded result in a test",
+    ),
 ]
 
 CI_PATTERN = re.compile(

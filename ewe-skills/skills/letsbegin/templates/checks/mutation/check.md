@@ -58,12 +58,18 @@ production operation in the feature.
    command, and the passing tests to the owner. The specification does not
    detect that change. The owner decides whether to revise the specification.
    Do not change the locked specification yourself.
-6. After the last mutation, prove that the worktree is clean and the lock still
-   passes:
+6. Write the report. One line for each mutation:
+   ```text
+   killed: <operation> | <mutation>
+   survived: <operation> | <mutation>
+   ```
+7. After the last mutation, prove that the worktree is clean, the lock still
+   passes, and the report has no survivor:
    ```bash
    python3 checks/07-mutation/check.py verify <repo> \
      .workbenches/<name>/spec-lock.json \
-     checks/06-spec-lock/check.py
+     checks/06-spec-lock/check.py \
+     --report .workbenches/<name>/checks/07-mutation/report.md
    ```
 
 Do not mutate the test code. Do not combine two mutations.
@@ -86,19 +92,22 @@ proposes mutations, the agent proves that the specification kills them.
 <test command for the feature specification>
 python3 checks/07-mutation/check.py verify <repo> \
   .workbenches/<name>/spec-lock.json \
-  checks/06-spec-lock/check.py
+  checks/06-spec-lock/check.py \
+  --report .workbenches/<name>/checks/07-mutation/report.md
 ```
 
 ## Expected observation
 
 - Every listed operation has at least one killed mutation.
 - 0 survivors.
-- `mutation worktree clean; specification locked`
+- `mutation worktree clean; specification locked; report has no survivors`
 - exit code `0`
 
 ## Failure meaning
 
-- `survived: <operation> <mutation>`: the specification does not prove that
+- `no mutation report`: write the report in the form above.
+- `the report has no killed mutation`: run at least one mutation.
+- `survived: <operation> | <mutation>`: the specification does not prove that
   behaviour. Report it to the owner. Do not edit the locked specification.
 - `worktree not clean`: a mutation is still in the tree. Restore it with
   `git restore <file>`. A mutation must never reach a commit.
@@ -112,5 +121,5 @@ Return a table with one row per mutation:
 | Operation | Mutation | Test command | Result | Failing test |
 | --- | --- | --- | --- | --- |
 
-Return the list of operations, the count of killed and survived mutations, the
-`verify` output, and its exit code.
+Return the report path, the list of operations, the count of killed and
+survived mutations, the `verify` output, and its exit code.

@@ -33,9 +33,44 @@ pub trait OwnerService {
 
     fn read_owner(&self) -> OwnerView;
 }
+
+pub trait OwnerProtocol: OwnerService {
+    fn is_signed_in(&self, actor: Actor) -> bool;
+    fn sent_mail(&self) -> Vec<SetupMail>;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Actor {
+    Lee,
+    Jo,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SetupMail {
+    pub recipient: String,
+}
+
+pub struct Alias(String);
+
+impl Alias {
+    pub fn new(name: &str) -> Self {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let suffix = NEXT.fetch_add(1, Ordering::Relaxed);
+        Self(format!("{name}-{suffix}"))
+    }
+
+    pub fn email(&self, domain: &str) -> String {
+        format!("{}@{domain}", self.0)
+    }
+
+    pub fn secret(&self) -> String {
+        format!("{}-secret", self.0)
+    }
+}
 ```
 
-## Mode 1: A plain protocol protocol_driver
+## Mode 1: A plain protocol driver
 
 ### The specification
 
@@ -46,6 +81,49 @@ The struct holds any `D`. The impl adds the bound it needs.
 ```rust
 use ewe_specs::{specification, scenario};
 
+/// Shared steps. Each function does one thing.
+pub struct OwnershipDsl<'a, D> {
+    protocol_driver: &'a mut D,
+    first_owner: String,
+    second_owner: String,
+    secret: String,
+    result: Option<Result<OwnershipEstablished, OwnerError>>,
+}
+
+impl<'a, D: OwnerProtocol> OwnershipDsl<'a, D> {
+    pub fn new(protocol_driver: &'a mut D) -> Self {
+        let alias = Alias::new("owner");
+        Self {
+            protocol_driver,
+            first_owner: alias.email("example.test"),
+            second_owner: alias.email("second.example.test"),
+            secret: alias.secret(),
+            result: None,
+        }
+    }
+
+    fn given_i_established_ownership(&mut self) {
+        self.protocol_driver
+            .establish_owner(
+                OwnerAddress::new(&self.first_owner),
+                SetupSecret::new(&self.secret),
+            )
+            .expect("the first owner is established");
+    }
+
+    fn when_another_person_claims_ownership(&mut self) {
+        self.result = Some(self.protocol_driver.establish_owner(
+            OwnerAddress::new(&self.second_owner),
+            SetupSecret::new(&self.secret),
+        ));
+    }
+
+    fn then_the_platform_keeps_the_first_owner(&mut self) {
+        assert_eq!(self.result, Some(Err(OwnerError::OwnerExists)));
+        assert_eq!(self.protocol_driver.read_owner().email, self.first_owner);
+    }
+}
+
 pub struct OwnershipSpec<D> {
     protocol_driver: D,
 }
@@ -53,7 +131,7 @@ pub struct OwnershipSpec<D> {
 #[specification(tests = ownership_spec_tests)]
 impl<D> OwnershipSpec<D>
 where
-    D: OwnerService,
+    D: OwnerProtocol,
 {
     pub fn new(protocol_driver: D) -> Self {
         Self { protocol_driver }
@@ -61,20 +139,10 @@ where
 
     #[scenario]
     pub fn establish_owner_rejects_second_owner(&mut self) {
-        self.protocol_protocol_driver
-            .establish_owner(
-                OwnerAddress::new("lee@example.com"),
-                SetupSecret::new(SETUP_SECRET),
-            )
-            .unwrap();
-
-        let result = self.protocol_driver.establish_owner(
-            OwnerAddress::new("jo@example.com"),
-            SetupSecret::new(SETUP_SECRET),
-        );
-
-        assert_eq!(result, Err(OwnerError::OwnerExists));
-        assert_eq!(self.protocol_driver.read_owner().email, "lee@example.com");
+        let mut dsl = OwnershipDsl::new(&mut self.protocol_driver);
+        dsl.given_i_established_ownership();
+        dsl.when_another_person_claims_ownership();
+        dsl.then_the_platform_keeps_the_first_owner();
     }
 
     #[scenario]
@@ -98,7 +166,7 @@ The other scenarios follow the same shape.
 ```rust
 impl<D> OwnershipSpec<D>
 where
-    D: OwnerService,
+    D: OwnerProtocol,
 {
     pub fn run(&mut self) {
         self.establish_owner_rejects_second_owner();
@@ -186,7 +254,7 @@ impl Fixture for HttpFixture {
     }
 
     fn protocol_driver(&mut self) -> &mut Self::ProtocolDriver {
-        &mut self.protocol_protocol_driver
+        &mut self.protocol_driver
     }
 
     fn shutdown(self) {
@@ -195,9 +263,12 @@ impl Fixture for HttpFixture {
 }
 ```
 
+`shutdown` releases real external resources only: a server, a connection, a
+process. It never resets shared data. Tests isolate by alias, not by teardown.
+
 ### The specification
 
-The spec borrows the fixture. The impl adds `F::ProtocolDriver: OwnerService`.
+The spec borrows the fixture. The impl adds `F::ProtocolDriver: OwnerProtocol`.
 
 ```rust
 use ewe_specs::{specification, scenario, Fixture};
@@ -210,7 +281,7 @@ pub struct OwnershipSpec<'a, F: Fixture> {
 impl<'a, F> OwnershipSpec<'a, F>
 where
     F: Fixture,
-    F::ProtocolDriver: OwnerService,
+    F::ProtocolDriver: OwnerProtocol,
 {
     pub fn new(fixture: &'a mut F) -> Self {
         Self { fixture }
@@ -222,22 +293,10 @@ where
 
     #[scenario]
     pub fn establish_owner_rejects_second_owner(&mut self) {
-        let protocol_driver = self.protocol_driver();
-
-        protocol_driver
-            .establish_owner(
-                OwnerAddress::new("lee@example.com"),
-                SetupSecret::new(SETUP_SECRET),
-            )
-            .unwrap();
-
-        let result = protocol_driver.establish_owner(
-            OwnerAddress::new("jo@example.com"),
-            SetupSecret::new(SETUP_SECRET),
-        );
-
-        assert_eq!(result, Err(OwnerError::OwnerExists));
-        assert_eq!(protocol_driver.read_owner().email, "lee@example.com");
+        let mut dsl = OwnershipDsl::new(self.protocol_driver());
+        dsl.given_i_established_ownership();
+        dsl.when_another_person_claims_ownership();
+        dsl.then_the_platform_keeps_the_first_owner();
     }
 
     #[scenario]
@@ -262,7 +321,7 @@ The other scenarios follow the same shape.
 impl<'a, F> OwnershipSpec<'a, F>
 where
     F: Fixture,
-    F::ProtocolDriver: OwnerService,
+    F::ProtocolDriver: OwnerProtocol,
 {
     pub fn run(&mut self) {
         self.establish_owner_rejects_second_owner();
@@ -352,7 +411,7 @@ Each case calls `setup` before the scenario and `shutdown` after it.
 
 - `ewe_specs` provides `#[specification]`, `#[scenario]`, `Fixture`, and the generated test macro.
 - The `Fixture` trait has no bound. Any type can implement it.
-- The spec adds `F::ProtocolDriver: OwnerService`. The fixture stays reusable.
+- The spec adds `F::ProtocolDriver: OwnerProtocol`. The fixture stays reusable.
 - Mode 1 holds the protocol driver. Mode 2 borrows the fixture.
 - `catch_unwind` runs `shutdown` on failure. `resume_unwind` keeps the failure visible.
 - The scenario methods are normal Rust. The editor type-checks them.

@@ -70,10 +70,19 @@ Pass the tests directory as the third argument when it is not `tests`:
 .workbenches/<name>/checks/08-determinism/check.sh <crate> <test-target> <tests-directory>
 ```
 
+For an in-process driver, the script requires the
+`specification_passes_twice_on_one_system` test and runs it. For a long-lived or
+remote system, pass `--remote` to skip that test:
+
+```bash
+.workbenches/<name>/checks/08-determinism/check.sh <crate> <test-target> --remote
+```
+
 ## Expected observation
 
 - exit code `0`
-- `determinism: two runs and a parallel run passed; no sleeps`
+- `determinism: two runs, a parallel run, and a same-process repeat passed; no sleeps`
+- with `--remote`: `determinism: two runs and a parallel run passed; no sleeps`
 
 ## Failure meaning
 
@@ -84,6 +93,13 @@ Pass the tests directory as the third argument when it is not `tests`:
 - `sleep found`: replace the sleep with a wait for the concluding event. Await a
   future or a stream inside a timeout. Poll the state only when the system gives
   no event.
+- `no specification_passes_twice_on_one_system test`: add the same-process
+  repeat test from the Limitation section, or use `--remote` for a long-lived
+  system.
+- Both runs pass alone but the parallel run fails: check resource contention
+  (two tests bind the same port, file, or lock), SUT concurrency, a version
+  mismatch between driver and system, and environment drift. Make each cause
+  explicit in the test data or the setup.
 
 ## Evidence for the fresh agent
 

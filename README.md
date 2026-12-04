@@ -1,368 +1,231 @@
-# Agentic Coding Framework
+# Ewe Skills
 
-> **A structured approach to AI-assisted software development that ensures consistency, quality, and predictability.**
+> Skills and a workbench coordinator for AI coding agents.
 
-This directory contains the complete framework for guiding AI coding agents (like Claude Code, Cursor, Windsurf, etc.) through your software development process. It defines HOW agents work, HOW code should be written, and WHAT should be built.
+This repository holds the `ewe-skills` plugin.
+It gives an agent a workbench: a place for stories, tasks, checks, and shared tools.
+The main model is the coordinator. It decides the order and guards each step.
 
-## 🎯 What is This?
+## What is here
 
-The Agentic Coding Framework is a set of guidelines, skills, and standards that:
+- **`AGENTS.md`** is the entry point. It sends the main model and the worker to their role guide.
+- **`agents/`** holds the main agent and worker agent guides.
+- **`ewe-skills/skills/`** holds the skills. A skill is a directory with a `SKILL.md` file.
+- **`ewe-skills/skills/letsbegin/`** holds the coordinator, the story skill, the task skill, and the workbench templates.
+- **`templates/`** holds older specification templates. New work uses `letsbegin/templates/`.
 
-- **Standardizes** how AI agents interact with your codebase
-- **Enforces** coding standards and best practices automatically
-- **Orchestrates** complex workflows between specialized agents
-- **Verifies** that all changes meet quality standards before commits
-- **Tracks** features, tasks, and requirements systematically
-- **Learns** from mistakes through documented learning logs
+## Structure
 
-Think of it as a "Constitution" for AI agents working on your project - a comprehensive framework that ensures every agent follows the same processes, standards, and workflows.
-
-## 🏗️ Framework Structure
-
-```
-.agents/
-├── README.md              # This file - framework overview
-├── AGENTS.md              # Entry point - agents MUST read this first
-│
-├── agents/                # Agent documentation
-│   ├── main-agent.md
-│   ├── implementation.md
-│   ├── rust-verification.md
-│   └── ...                # Other agent types
-│
-├── ewe-skills/            # Plugin package
+```text
+.
+├── README.md
+├── AGENTS.md
+├── CHANGELOG.md
+├── agents/
+│   ├── main-agent.md          # The coordinator role
+│   └── worker-agent.md        # The worker role
+├── ewe-skills/
+│   ├── .claude-plugin/plugin.json
+│   ├── .codex-plugin/plugin.json
 │   └── skills/
-│       └── letsbegin/
-│           ├── SKILL.md       # Coordinator entry
-│           ├── Coordinator.md # Order, gates, checks
-│           ├── story/         # Story skill and spec-by-example
-│           ├── tasks/         # Task skill
-│           └── templates/     # Workbench, task, and check templates
-│
-└── templates/             # File templates for specifications, features, etc.
-    ├── START-template.md
-    ├── REQUIREMENTS-template.md
-    ├── FEATURE-template.md
-    └── examples/          # Reference examples
+│       ├── letsbegin/         # Coordinator, story, tasks, templates
+│       ├── rust/              # Rust skills
+│       ├── python/            # Python skills
+│       ├── systemic-implementation/
+│       ├── systemic-verification/
+│       ├── mobile-designing/
+│       ├── games/
+│       ├── researching/
+│       └── git-workflow/
+└── templates/                 # Older specification templates
 ```
 
-### Directory Purposes
+## Install
 
-| Directory | Purpose | Agent Usage |
-|-----------|---------|-------------|
-| **`AGENTS.md`** | Entry point with agent registry | Read FIRST at session start |
-| **`agents/`** | Agent documentation (roles, workflows, skills) | Read YOUR agent file |
-| **`ewe-skills/skills/<name>/SKILL.md`** | Instructions for each plugin skill | Read as specified by agent docs |
-| **`templates/`** | File templates and examples | Use when creating specs/features |
-
-## Install the letsbegin plugin
-
-Install `ewe-skills` from the `ewe-studios` marketplace. The plugin provides the `letsbegin` coordinator for workbenches, stories, tasks, and checks.
-
-Both marketplaces point to `ewe-skills/`. A skill is a directory with a `SKILL.md` file.
-Claude Code scans one level under `skills/` and reads the `skills` list in `.claude-plugin/plugin.json`.
-Codex scans the `skills/` tree recursively.
-Add each nested skill directory to the Claude `skills` list so it shows up in both clients.
+Install `ewe-skills` from the `ewe-studios` marketplace.
 
 ### Codex
 
-Run these commands in a terminal.
-
 ```sh
-codex plugin marketplace add ewe-studios/agentic-coding-starter
+codex plugin marketplace add ewe-studios/ewe-skills
 codex plugin add ewe-skills@ewe-studios
 ```
 
-Start a new session and enter `$ewe-skills:lets-begin`.
+Start a session and enter `$ewe-skills:lets-begin`.
 
 ### Claude Code
 
-Run these commands from the project directory.
-
 ```sh
-claude plugin marketplace add ewe-studios/agentic-coding-starter
+claude plugin marketplace add ewe-studios/ewe-skills
 claude plugin install ewe-skills@ewe-studios --scope project
 ```
 
-Start a new session and enter `/ewe-skills:letsbegin`.
+Start a session and enter `/ewe-skills:letsbegin`.
 
-### Install from a local checkout
+### Local checkout
 
-In either marketplace add command, replace `ewe-studios/agentic-coding-starter` with the absolute path to the checkout.
+In either marketplace command, replace `ewe-studios/ewe-skills` with the absolute path to this checkout.
 Then run the plugin install command for your client.
 
-## 🚀 Getting Started
+## Use the workbench
 
-### For New Projects
+1. Start a session in your project.
+2. Enter the coordinator skill: `/ewe-skills:letsbegin` in Claude Code, or `$ewe-skills:lets-begin` in Codex.
+3. Answer **What are we working on today?**
+4. The coordinator creates `.workbenches/<name>/` with:
+   - `WORKBENCH.md` — the order and the gates
+   - `GOAL.md` and `RELEASE.md`
+   - `progress.md` and `learnings.md`
+   - `stories/`, `tasks/`, `checks/`, and `tools/`
+5. The coordinator detects the stack, copies the stack checks, creates the first task, and starts the first unit.
 
-You can bootstrap a new project with this framework in minutes:
+A workbench holds one outcome. A story is a user outcome. A task is work outside a story, such as continuous integration (CI), tooling, dependencies, migrations, or hooks.
+A check is a runnable observation. A fresh agent runs every check.
 
-1. **Clone the starter repository as your `.agents` directory:**
-   ```bash
-   cd your-project-root
-   git clone https://github.com/ewe-studios/agentic-coding-starter .agents
-   ```
+## How it works
 
-2. **Remove the `.agents/.git` directory to make it part of your repository:**
-   ```bash
-   rm -rf .agents/.git
-   ```
+### The coordinator
 
-3. **Add it to your repository:**
-   ```bash
-   git add .agents
-   git commit -m "Add agentic coding framework
+The main model is the coordinator.
+It reads `WORKBENCH.md`, chooses the first unit whose prerequisites are complete, and runs the unit.
+It does not write every unit itself. It loads the story skill or the task skill and delegates the work.
+It starts the story process, the fact gathering, the writing, the fresh review, and the checks.
 
-   Initialized .agents directory with framework for AI-assisted development.
+### Stories
 
-   Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>"
-   ```
+A story has an outcome, examples, terms, behaviours, features, laws, and scenarios.
+The coordinator asks the owner the questions one at a time.
+A writer agent records only the agreed answers.
+A fresh review agent checks the records against the agreed examples.
+Each feature has an executable specification and checks.
 
-4. **Create a `CLAUDE.md` redirect file in your project root:**
-   ```bash
-   cat > CLAUDE.md << 'EOF'
-   # Claude AI Agent Configuration
+### Tasks
 
-   ## Primary Rule
+A task has an outcome with no user story: a CI fix, a dependency pin, a migration, a hook, or a tool.
+It has `task.md`, optional scripts, and checks.
+A blocking task runs before the story that needs it.
 
-   **MANDATORY:** Before performing any tasks, you **MUST**:
+### Checks
 
-   1. **Load `.agents/AGENTS.md`** - Central configuration entry point
-   2. **Follow all instructions** in `.agents/AGENTS.md`
+Each check has a directory with `check.md` and the script or tool it needs.
+`check.md` states the trigger, the prerequisites, the exact command, the expected observation, and the failure meaning.
+The coordinator runs the checks in numeric order.
+A fresh agent runs each check and returns the evidence.
+The coordinator cannot mark a check passed without that report.
 
-   ---
+### Research approval
 
-   👉 **Go to [`AGENTS.md`](./AGENTS.md)** to get started.
-   EOF
-   ```
+A research note needs an owner approval.
+The note stores an exact quote, the session identifier, and a hash of the note body.
+The check finds the quote in a user message in the session transcript.
+The check can run as a `PreToolUse` hook on writes to `research/*.md`.
 
-5. **Customize for your project:**
-   - Add project skills at `.agents/ewe-skills/skills/<name>/SKILL.md`
-   - Customize agent documentation in `.agents/agents/`
-   - Create your first specification using templates in `.agents/templates/`
+### Skills map
 
-### For Existing Projects
+`ewe-skills/skills/letsbegin/skills.md` maps every skill to its path and the task that needs it.
+The coordinator selects the rows for the workbench and writes them to `WORKBENCH.md` under `## Skills`.
+It gives an agent only the skills that its task needs.
 
-If you already have an `.agents` directory, you can update it:
+## Discovery
 
-```bash
-# Backup your current .agents directory
-mv .agents .agents.backup
-
-# Clone the latest framework
-git clone https://github.com/ewe-studios/agentic-coding-starter .agents
-rm -rf .agents/.git
-
-# Merge your specifications and customizations
-cp -r .agents.backup/specifications/* .agents/specifications/ 2>/dev/null
-# (Review and merge other customizations manually)
+Claude Code scans one level under `skills/` and reads the `skills` list in `.claude-plugin/plugin.json`.
+Codex scans the `skills/` tree recursively.
+Both clients require the exact file name `SKILL.md`.
 
-# Clean up
-rm -rf .agents.backup
-```
+When you add a nested skill, add its directory to the Claude `skills` list.
+Run `claude plugin validate .agents/ewe-skills` to see the list of skills that the plugin provides.
 
-## 📋 How It Works
+## Core principles
 
-### 1. Agent Loading Sequence
+1. **Record only agreed work.** Do not record a story, a task, or research that the owner did not settle.
+2. **One unit at a time.** Finish the current story, task, or feature before the next.
+3. **A fresh agent runs every check.** The coordinator records the evidence.
+4. **A check is a runnable observation.** A promise is not a check.
+5. **One owner per topic.** A skill that repeats another skill points to it instead.
+6. **Stack examples live in stack skills.** A process skill stays stack-neutral.
+7. **No artificial-intelligence attribution.** No commit or pull request names a tool.
+8. **Short progress, indexed learnings.** `progress.md` holds the active unit. `learnings.md` holds the lifetime record.
 
-When an AI agent starts working on your project, it MUST:
+## Customize
 
-1. **Read `AGENTS.md`** - Identifies which agent type it is
-2. **Read agent documentation** - Loads agent-specific file (e.g., `.agents/agents/implementation.md`)
-3. **Load required skills** - Reads skills specified in agent documentation
-4. **Read specification files** - When working on features (requirements.md, start.md, etc.)
+### Add a skill
 
-This ensures every agent has the same context and follows the same processes.
+1. Create `ewe-skills/skills/<group>/<name>/SKILL.md`.
+2. Write the front matter: `name`, `description`, and `metadata.law`.
+3. Add the skill to `ewe-skills/skills/letsbegin/skills.md`.
+4. If the skill is nested, add its directory to the `skills` list in `.claude-plugin/plugin.json`.
+5. Run `claude plugin validate .agents/ewe-skills`.
 
-### 2. Agent Orchestration Model
+### Add a group index
 
-The framework uses a **hierarchical agent model**:
+A group of related skills can have a `SKILL.md` at the group level.
+The index states which sub-skill to read and in what order.
+Do not add an index that only repeats the index one level down.
 
-- **Main Agent**: Orchestrator only - delegates all work, never codes directly
-- **Implementation Agents**: Specialized workers for writing code
-- **Verification Agents**: Run tests and checks before commits (language-specific)
-- **Specification Update Agent**: Updates requirements and task tracking
+### Add an agent role
 
-**Example workflow:**
-```
-User: "Add user authentication"
-  ↓
-Main Agent: Analyzes requirement, creates specification
-  ↓
-Main Agent: Spawns Implementation Agent
-  ↓
-Implementation Agent: Writes authentication code (TDD), reports back
-  ↓
-Main Agent: Spawns Verification Agent
-  ↓
-Verification Agent: Runs tests, linting, builds
-  ↓
-Main Agent: Spawns Specification Agent
-  ↓
-Specification Agent: Updates progress.md with completion
-  ↓
-Main Agent: Creates commit and pushes
-```
+Create `agents/<role>.md` and follow the format of `main-agent.md` or `worker-agent.md`.
 
-### 3. Zero-Commit Without Verification
-
-**NO CODE IS COMMITTED WITHOUT VERIFICATION.**
-
-The framework enforces:
-- All tests must pass
-- All linters must pass
-- All builds must succeed
-- All checks must complete
-- No incomplete implementations (TODO, FIXME, stub methods)
+## Key documents
 
-If verification fails:
-- A `VERIFICATION.md` report is created
-- Issues are documented
-- Code is NOT committed until fixed
+| Document | Purpose |
+| --- | --- |
+| `AGENTS.md` | The entry point and the role guide selection |
+| `agents/main-agent.md` | The coordinator role |
+| `agents/worker-agent.md` | The worker role |
+| `ewe-skills/skills/letsbegin/SKILL.md` | The coordinator skill |
+| `ewe-skills/skills/letsbegin/Coordinator.md` | The order, the gates, and the check contract |
+| `ewe-skills/skills/letsbegin/skills.md` | The skills map |
+| `ewe-skills/skills/letsbegin/templates/README.md` | The workbench templates |
 
-### 4. Specification-Driven Development
+## Troubleshooting
 
-Every feature starts with a specification:
+### A skill is not listed
 
-```markdown
-specifications/
-└── 01-user-authentication/
-    ├── start.md            # Agent workflow entry point
-    ├── requirements.md     # What to build and why
-    ├── LEARNINGS.md        # Discoveries and gotchas
-    ├── progress.md         # Task checklist with progress
-    └── VERIFICATION.md     # Failure reports (if any, temporary)
-```
+- Check the file name. It must be `SKILL.md`, exactly.
+- Check the folder. Claude Code scans one level under `skills/`.
+- Add a nested skill directory to the Claude `skills` list.
+- Run `claude plugin validate .agents/ewe-skills`.
 
-This ensures:
-- Clear requirements before coding starts
-- Trackable progress throughout implementation
-- Documentation of what was built and why
+### A check fails
 
-## 🎓 Core Principles
+1. Read `check.md`.
+2. Run the command yourself.
+3. Fix the cause in the owning unit.
+4. Rerun the check in a new fresh agent.
 
-1. **Orchestration Always** - Main Agent delegates, never implements
-2. **Verification Required** - No commits without passing checks
-3. **Test-Driven Development** - Write test first, one at a time
-4. **ONE Item at a Time** - One test, one function, one file at a time
-5. **Retrieval-Led Reasoning** - Read codebase first, follow discovered patterns
-6. **Skills-Based Architecture** - Reusable workflows in skills, not duplicated
-7. **Context Optimization** - Use compacted.md for 90% token reduction
-8. **Learning Logs** - Document mistakes and patterns for improvement
-9. **Specification-Driven** - Every feature has clear requirements
-10. **Safety First** - Dangerous operations require explicit approval
+Do not waive the check and do not reuse the earlier agent.
 
-## 🔧 Customization
+### A research note is blocked
 
-### Adding Language-Specific Skills
+Add the approval metadata to the note:
+`approved`, `approved-by`, `approval-quote`, `session-id`, and `content-sha256`.
+Run the check with `--hash` to get the body hash.
+The quote must be an owner message in the session transcript.
 
-Create a directory for each language skill:
+### The workbench is missing
 
-```bash
-.agents/ewe-skills/skills/<name>/
-├── SKILL.md           # Language standards and patterns
-└── LEARNINGS.md       # Language-specific discoveries
-```
+Run the coordinator. It creates `.workbenches/<name>/` from the templates.
 
-Use `ewe-skills/skills/letsbegin/SKILL.md` as a reference for the skill file structure.
+## Contributing
 
-### Creating Custom Skills
+1. Report an issue on GitHub.
+2. Suggest an improvement.
+3. Open a pull request.
+4. Share a learning that helps a later agent.
 
-When agents encounter knowledge gaps, they can create skills:
+Repository: https://github.com/ewe-studios/ewe-skills
 
-```bash
-.agents/ewe-skills/skills/<name>/
-├── SKILL.md           # Documented knowledge
-└── scripts/           # Optional helper scripts
-    └── deploy.sh
-```
+## License
 
-Skills must be approved before use.
+This repository is released under the MIT License.
 
-### Adding Custom Agents
+## Credits
 
-Create new agent documentation:
-
-```bash
-.agents/agents/my-custom-agent.md
-```
-
-Follow the template in `.agents/templates/AGENT-DOCUMENTATION-template.md`.
-
-## 📚 Key Documents
-
-| Document | Purpose | Read When |
-|----------|---------|-----------|
-| **AGENTS.md** | Entry point with agent registry | Every session start |
-| **agents/main-agent.md** | Main agent orchestration workflow | If you're Main Agent |
-| **agents/implementation.md** | Implementation agent workflow | If you're Implementation Agent |
-| **ewe-skills/skills/letsbegin/SKILL.md** | Workbench coordinator: tasks, stories, and checks | When starting or resuming a workbench |
-| **ewe-skills/skills/letsbegin/skills.md** | Map of every skill, its path, and when to use it | When spawning an agent or choosing a skill |
-
-## 🤝 Contributing to the Framework
-
-The framework is open source and welcomes contributions:
-
-1. **Report Issues**: Found a problem? Open an issue on GitHub
-2. **Suggest Improvements**: Have ideas? Create a discussion
-3. **Submit Pull Requests**: Improvements welcome!
-4. **Share Learning Logs**: Help others avoid common mistakes
-
-Repository: https://github.com/ewe-studios/agentic-coding-starter
-
-## 🆘 Troubleshooting
-
-### Agent Not Following Guidelines
-
-**Problem**: Agent ignores standards or skips verification
-
-**Solution**:
-1. Check that `CLAUDE.md` or similar redirect exists in project root
-2. Verify agent loaded `AGENTS.md` at session start
-3. Ask agent to identify itself: "Read AGENTS.md and tell me which agent you are"
-4. Explicitly remind agent: "Please read your agent documentation and required skills"
-
-### Verification Failures
-
-**Problem**: Tests fail, builds break, linting errors
-
-**Solution**:
-1. Check `VERIFICATION.md` in specification directory for details
-2. Review language skill file for correct verification commands
-3. Ensure all dependencies are installed
-4. Check that verification workflow is defined correctly
-
-### Missing Language Skill
-
-**Problem**: No skill file for your language
-
-**Solution**:
-1. Create `ewe-skills/skills/<name>/SKILL.md`
-2. Customize for your language's conventions
-3. Define verification workflow (test/lint/build commands)
-4. Add LEARNINGS.md section for future improvement
-
-## 📖 Further Reading
-
-- **[AGENTS.md](./AGENTS.md)** - Start here! Entry point for all agents
-- **[templates/START-template.md](./templates/START-template.md)** - Specification workflow
-- **[ewe-skills/skills/letsbegin/SKILL.md](./ewe-skills/skills/letsbegin/SKILL.md)** - Run a workbench with tasks, stories, and checks
-- **[ewe-skills/skills/letsbegin/skills.md](./ewe-skills/skills/letsbegin/skills.md)** - Map every skill to the task that needs it
-
-## 📜 License
-
-This framework is released under the MIT License. See the starter repository for details.
-
-## 🙏 Credits
-
-Developed by [Ewe Studios](https://github.com/ewe-studios) for consistent, high-quality AI-assisted software development.
+Developed by [Ewe Studios](https://github.com/ewe-studios).
 
 ---
 
-**Version**: 7.2.0
+**Version**: 8.0.0
 **Last Updated**: 2026-12-04
-**Repository**: https://github.com/ewe-studios/agentic-coding-starter
-
----
-
-> **Remember**: This framework is a living document. As you learn better practices, update your agent docs, skills, and templates. The AI agents will benefit from every improvement you make.
+**Repository**: https://github.com/ewe-studios/ewe-skills

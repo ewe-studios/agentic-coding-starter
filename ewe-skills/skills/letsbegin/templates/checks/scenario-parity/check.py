@@ -14,6 +14,10 @@ from pathlib import Path
 
 SCENARIO = re.compile(r"^\s*Scenario:\s*(.+)$", re.MULTILINE)
 RUST_TEST = re.compile(r"#\[scenario\]\s*\n\s*pub fn ([a-z0-9_]+)\s*\(", re.MULTILINE)
+EMPTY_SCENARIO = re.compile(
+    r"#\[scenario\]\s*\n\s*pub fn ([a-z0-9_]+)\s*\([^)]*\)\s*\{\s*(?://[^\n]*\n\s*)*\}",
+    re.MULTILINE,
+)
 PY_TEST = re.compile(r"^\s*def (test_[a-z0-9_]+)\s*\(", re.MULTILINE)
 CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 STOP = {
@@ -84,6 +88,8 @@ def check_file(path: Path) -> list[str]:
     for index, (test, _) in enumerate(tests):
         if index not in used:
             problems.append(f"{path}: test has no scenario: {test}")
+    for match in EMPTY_SCENARIO.finditer(text):
+        problems.append(f"{path}: scenario has no steps: {match.group(1)}")
     return problems
 
 

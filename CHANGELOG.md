@@ -4,6 +4,25 @@ This file contains the version history for the `.agents/` directory.
 
 ---
 
+## 2026-12-04 - Protocol Drivers and Story Examples
+
+**Skills:** letsbegin (story, spec-by-example)
+
+**WHAT:** The story examples come first. Each example shows the concrete story in the owner's words, then its narratives, then its activities. The chain is goal → examples → narratives → activities → behaviours → features → executable specification → protocol driver.
+
+**WHAT:** An executable story specification always uses a protocol driver. The protocol driver is the test adapter. The business interface is the production contract. They can be the same type, or different types. The story spec is generic over the protocol trait. A service-only spec is a unit or integration test, not a story specification.
+
+**CHANGED:** `ewe_specs` 0.4.0 renames the driver to protocol driver (`Fixture::ProtocolDriver`, `protocol_driver`). The README explains protocol drivers and the business interface.
+
+**LAYOUT:** Add `templates/code-layout.md` and `templates/checks/placement/`.
+`src/` holds the service trait, the domain types, the errors, the production identifiers, and the production implementation.
+`tests/` holds the spec, the DSL, the test actor names, and the test values.
+`tests/protocol_drivers/` holds the protocol trait and the protocol drivers, one file per protocol.
+The feature template shows the code in blocks for `src/`, `tests/protocol_drivers/`, and `tests/`.
+Errors use `derive_more`. The placement check fails test-only code in `src/`.
+
+---
+
 ## 2026-12-04 - Scenario DSL
 
 **Skills:** letsbegin (story, spec-by-example)
@@ -13,9 +32,16 @@ The annotation marks the whole scenario. The method body holds the Given, When, 
 The story and spec-by-example skills now state the Gherkin roles (context versus trigger), ban
 fixed values that are not the behaviour, and show the scenario DSL. The local DSL is preferred.
 The shared DSL and the spec methods are the alternatives.
+Every claim has at least one assertion. Never write an empty step.
+The scenario-parity check rejects an empty scenario body.
 The scenario-parity check matches `#[scenario]`.
 
-**CHANGED:** `ewe_specs` 0.2.0 renames `#[when]` to `#[scenario]`.
+**INTERFACES:** The service interface is the production contract. It holds the verbs and their
+typed results. The driver is a concrete test double that implements it. The test controls are
+inherent methods on the driver. There is no test trait or fixture trait.
+`ewe_specs` 0.3.0 supports a concrete plain spec, so the spec can hold the concrete driver.
+
+**CHANGED:** `ewe_specs` 0.3.0 renames `#[when]` to `#[scenario]` and supports a concrete plain spec.
 
 ---
 

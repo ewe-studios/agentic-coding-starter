@@ -13,6 +13,7 @@ Copy these files when the coordinator creates a workbench.
 | `learnings.md` | `.workbenches/<name>/learnings.md` | Lifetime record with an index. |
 | `task.md` | `.workbenches/<name>/tasks/<xx-task>/task.md` | One task. |
 | `check.md` | `.workbenches/<name>/checks/<xx-check>/check.md` | One check. |
+| `code-layout.md` | the feature document, or `.workbenches/<name>/code-layout.md` | State where production code and test code live. |
 
 The story skill fills `GOAL.md` and `RELEASE.md` with the owner. Create them when the owner agrees the goal and the release order.
 
@@ -24,6 +25,7 @@ The story skill fills `GOAL.md` and `RELEASE.md` with the owner. Create them whe
 | `checks/docs/` | `checks/02-docs/` | Local links and code fences. |
 | `checks/scenario-parity/` | `checks/03-scenario-parity/` | Every scenario has a test. |
 | `checks/git/` | `checks/04-git/` | No artificial-intelligence attribution. |
+| `checks/placement/` | `checks/05-placement/` | Test code stays in `tests/`. |
 
 ## Stack checks
 

@@ -11,6 +11,20 @@ metadata:
 
 `letsbegin` agrees the goal and the story with the owner. It starts from `GOAL.md`, then extracts the story through its narratives, activities, and examples.
 
+The chain is: goal -> examples -> narratives -> activities -> behaviours -> features -> executable specification -> protocol driver.
+
+## Language and platform
+
+The language skill owns the language rules. For Rust, read `rust/SKILL.md` (the index), then the
+sub-skill for the task: `rust/implementation/SKILL.md`, `rust/testing/SKILL.md`,
+`rust/tokio/SKILL.md`, or `rust/valtron/SKILL.md`.
+
+In `ewe_platform` or a related project, follow the platform rules as well. The Rust skills and the
+project `AGENTS.md` own them: `foundation_errstacks` for errors, `derive_more`, the `Ctx` bundle for
+side effects, tests in `tests/`, and the platform's continuous integration (CI) commands.
+
+The letsbegin skill does not repeat the language or platform rules. It points to them.
+
 This skill turns that story into these records:
 
 - `stories/<number>-<scope>/STORY.md`
@@ -98,8 +112,10 @@ Separate two kinds of verb:
 | Behaviour verb | Changes several entities for one behaviour. It owns the step order and the failure result. | `create sandbox`, `checkout` |
 
 Expose the verbs through a small interface. A fat interface exposes more than the feature needs.
-A small interface forces a clear decision about the code and the driver.
-The driver uses the same interface.
+A small interface forces a clear decision about the code and the protocol driver.
+The service interface exposes only the verbs and their typed results. Do not add a method to it to
+fit a scenario or a test. Return a typed result, not a `bool`.
+Error types use `derive_more`: derive `Debug`, `Display`, and `Error` on the error enum.
 
 ### Step 3: Define the scope
 
@@ -209,16 +225,17 @@ Rules:
   The test or the DSL chooses the concrete value.
   Use a literal when the literal is the behaviour: a boundary (`exit 7`, `4096 bytes`), a format rule, or the exact case.
 - Do not name the interface. Say "enters the email address", not "types into the email field".
+- Every claim has at least one assertion. Never write an empty step. If a step has nothing to assert, remove it.
 - Use `Background:` for the steps that every scenario needs. Do not write `Context:` inside Gherkin.
 - Check the outcome of the call, not only the end state. A rejection that returns quietly is not a rejection.
 - Write one scenario for each failing behaviour.
 - Each scenario becomes one named test. The scenario text and the test name match.
-- A driver (the code under `Given` and `When`) translates. It does not decide. A driver that hides a law moves the law out of the system.
+- A protocol driver (the code under `Given` and `When`) translates. It does not decide. A driver that hides a law moves the law out of the system.
 
 ## Executable specifications
 
 An executable specification uses runnable scenarios as tests. Each scenario defines the behaviour the user needs. Use terms from the user's work.
-A driver translates each scenario step into operations on the system. Keep interface details, such as which button to click, in the driver.
+A protocol driver translates each scenario step into operations on the system. Keep interface details, such as which button to click, in the driver.
 
 This scenario describes how to use a specific sign-in form. A change to the form can require changes to the scenario.
 
@@ -234,7 +251,7 @@ Scenario: A user signs in through the login form
   Then the application opens the home page
 ```
 
-This scenario describes the access the user needs. The driver can change how the user signs in while the scenario stays the same.
+This scenario describes the access the user needs. The protocol driver can change how the user signs in while the scenario stays the same.
 
 Correct specification:
 
@@ -278,8 +295,17 @@ Use "I" for one actor. Name the actors when two people interact.
 
 ## Scenario DSL
 
-The scenario reads as the Gherkin. The DSL holds the business words. It calls a protocol driver that adapts to the system under test.
-The DSL holds the state that the `When` produces. The `Then` asserts on that state. The `Then` does not repeat the action.
+The scenario reads as the Gherkin. The DSL holds the business words. It calls the protocol driver,
+which adapts to the system under test.
+The DSL holds the state that the `When` produces. The `Then` asserts on that state. The `Then` does
+not repeat the action.
+
+Every claim has at least one assertion. A `given_` method asserts the context. A `when_` method performs the action and captures its result.
+A `then_` method asserts the observation. Never write an empty method. A step with zero assertions is wrong; remove it or assert the claim.
+
+The story spec is generic over the protocol trait. The protocol driver implements the service trait
+and the protocol state. A spec over the service trait alone is a unit or integration test, not a
+story spec.
 
 ### Local DSL (preferred)
 
@@ -288,34 +314,36 @@ Define the DSL beside the scenario. Rust items are visible in the whole block, s
 ```rust
 #[scenario]
 pub fn correct_secret_starts_mailbox_verification(&mut self) {
-    let mut dsl = MailboxDsl::new(&mut self.driver);
+    let mut dsl = MailboxDsl::new(&mut self.protocol_driver);
     dsl.given_the_platform_is_ready_and_has_no_owner();
     dsl.and_i_am_signed_in_with_the_configured_owner_address();
     dsl.when_i_start_setup_with_the_correct_secret();
     dsl.then_my_setup_enters_mailbox_verification_at_the_address_i_entered();
 
     struct MailboxDsl<'a, D> {
-        driver: &'a mut D,
+        protocol_driver: &'a mut D,
         email: EmailAddress,
         secret: String,
         mail: Option<Mail>,
     }
 
-    impl<'a, D: OwnershipService> MailboxDsl<'a, D> {
-        fn new(driver: &'a mut D) -> Self {
+    impl<'a, D: OwnershipProtocol> MailboxDsl<'a, D> {
+        fn new(protocol_driver: &'a mut D) -> Self {
             Self {
-                driver,
+                protocol_driver,
                 email: EmailAddress::new("owner@example.com"),
                 secret: "test-setup-secret".to_owned(),
                 mail: None,
             }
         }
 
-        // given_ and and_ set up the state. Their bodies are omitted here.
+        fn and_i_am_signed_in_with_the_configured_owner_address(&mut self) {
+            assert!(self.protocol_driver.is_signed_in(Actor::Me));
+        }
 
         fn when_i_start_setup_with_the_correct_secret(&mut self) {
-            assert!(self.driver.start_setup(Actor::Me, &self.secret));
-            self.mail = self.driver.mail_for(Actor::Me);
+            assert!(self.protocol_driver.start_setup(Actor::Me, &self.secret));
+            self.mail = self.protocol_driver.mail_for(Actor::Me);
         }
 
         fn then_my_setup_enters_mailbox_verification_at_the_address_i_entered(&mut self) {
@@ -363,7 +391,7 @@ Use the local DSL by default. Use the shared DSL when the steps repeat. Use the 
 - Stories should never be overly precise, the examples of the stories are where precision lies and lets us see the story more clearly and refine it more properly.
 - Stories should never have implementation details in them
 - Keep the specification stable when the implementation changes. Update it when the user or the business need changes.
-- When a scenario fails, check whether the driver mistranslates a step or the system fails to meet the specification.
+- When a scenario fails, check whether the protocol driver mistranslates a step or the system fails to meet the specification.
 
 An important thing we must keep in mind always:
 
@@ -442,24 +470,54 @@ I have the setup secret and control the email address configured for the owner.
 ## Examples
 
 The examples we extracted from the owner during the conversation.
-Each example lists its narratives in order, grouped by activity.
+Each example starts with the story in the owner's words. Under it are the narratives, then the activities.
+The examples make the vague goal concrete.
 
-### Prove control of the owner address
+### Example: Prove control of the owner address
+
+I am the person who sets up the platform. I sign in, supply the setup secret, and receive a verification message at the configured owner address. I use the message to prove that I control that address.
+
+#### Narratives
 
 1. I sign in to the platform.
 2. I supply the setup secret.
-3. I receive a verification message at the configured owner's email address.
-4. I use the message to prove I control that address.
+3. I receive a verification message at the configured owner address.
+4. I use the message to prove that I control that address.
 
-### Become the owner
+#### Activities
 
-1. I become the sole owner and can use the platform administration app.
+- Start setup: I sign in, I supply the setup secret.
+- Prove control of the owner address: I receive the message, I use the message.
 
-### Fail to prove control of the owner address
+### Example: Become the owner
 
-1. I sign in to the platform.
+I submit the token from the verification message. I become the only SuperAdmin. I can use the platform administration app before any tenant exists.
+
+#### Narratives
+
+1. I submit the token from the verification message.
+2. I become the only SuperAdmin.
+3. I use the platform administration app before any tenant exists.
+
+#### Activities
+
+- Become the owner: I submit the token, I become the only SuperAdmin, I use the administration app.
+
+### Example: Fail to prove control of the owner address
+
+I sign in and supply an incorrect setup secret. The platform rejects the attempt. First-time setup stays open, and I gain no owner authority.
+
+#### Narratives
+
+1. I sign in with a supported method.
 2. I supply an incorrect setup secret.
-3. I do not gain owner authority. First-time setup remains open.
+3. The platform rejects the attempt.
+4. First-time setup stays open, and I gain no owner authority.
+
+#### Activities
+
+- Fail to prove control: I sign in, I supply an incorrect setup secret, the platform rejects the attempt.
+- Keep setup open: setup stays open, I gain no owner authority.
 
 ## Entities and aggregates
 
@@ -498,7 +556,8 @@ Each feature document has these sections, in this order.
 5. `Laws`: the laws that every input and every sequence must obey.
 6. `Invariants`: the laws that are true at every moment.
 7. `Verification`: the decision for each check. List the deterministic checks first. List the agentic checks last.
-8. `Implementation`: the expectations and the executable specification. Show every scenario's test.
+8. `Code layout`: where the production code and the test code live.
+9. `Implementation`: the expectations and the executable specification. Show every scenario's test.
 
 State each check exactly. Do not write guidance in the feature.
 For each check, give the setup, the action, and the expected observation.
@@ -628,7 +687,7 @@ The deterministic checks run first. The agentic checks run last.
 **Formal proof.** Answer this question for the feature: can Lean or Bend prove a law? Record the tool, the law, and the result. If neither applies, state why.
 For example: Not applicable. We assessed Lean and Bend. The laws are access rules that the executable specification checks.
 
-**Driver checks.** A business behaviour has one concrete interface. The interface states the expected behaviour.
+**Protocol driver checks.** A business behaviour has one concrete interface. The interface states the expected behaviour.
 For example, the `Establish the platform owner` feature has this interface:
 
 ```rust
@@ -665,6 +724,18 @@ An agent runs all six scenarios against the page. It checks the owner badge, the
 
 An agent checks the change after the deterministic checks pass. It checks the style, the structure, the required features, and the coding rules in `AGENTS.md`.
 
+## Code layout
+
+| Item | Where | Why |
+| --- | --- | --- |
+| Service trait, domain types, production implementation | `src/` | Production code. |
+| Protocol trait, protocol driver, spec, DSL, test values | `tests/` | The executable specification. |
+
+`src/` holds production code only. It has no `#[scenario]`, no `#[specification]`,
+no protocol trait, no protocol driver, no DSL, and no test values.
+`tests/` holds the executable specification. It uses the service trait from `src/`.
+Use `templates/code-layout.md` for the full table.
+
 ## Implementation
 
 The implementation must meet these expectations:
@@ -676,13 +747,41 @@ The implementation must meet these expectations:
 The executable specification below shows every scenario and its test.
 Review it against the scenarios and the laws.
 
-### Executable specification that proves this
+The service trait, the domain types, and the production implementation live in `src/`.
+The protocol trait, the protocol driver, the spec, the DSL, and the test values live in `tests/`.
+
+### `src/`
+
+```rust
+/// The production interface. It lives in `src/`.
+pub trait OwnerService {
+    fn establish_owner(
+        &mut self,
+        address: OwnerAddress,
+        secret: SetupSecret,
+    ) -> Result<OwnershipEstablished, OwnerError>;
+
+    fn verify_address(
+        &mut self,
+        token: SetupToken,
+    ) -> Result<AddressVerified, OwnerError>;
+
+    fn read_owner(&self) -> OwnerView;
+}
+```
+
+The domain types, `OwnerAddress`, `SetupSecret`, `SetupToken`, `OwnerView`, and `OwnerError`, also live in `src/`.
+
+### `tests/`
+
+The executable specification lives in `tests/`. It uses the service trait from `src/`.
+Put the protocol trait and each protocol driver in `tests/protocol_drivers/`.
 
 ```rust
 use ewe_specs::{specification, scenario};
 
 pub struct OwnershipSpec<D> {
-    driver: D,
+    protocol_driver: D,
 }
 
 #[specification(tests = ownership_spec_tests)]
@@ -690,8 +789,8 @@ impl<D> OwnershipSpec<D>
 where
     D: OwnerService,
 {
-    pub fn new(driver: D) -> Self {
-        Self { driver }
+    pub fn new(protocol_driver: D) -> Self {
+        Self { protocol_driver }
     }
 
     pub fn run(&mut self) {
@@ -702,43 +801,43 @@ where
 
     #[scenario]
     pub fn ownership_never_has_two_owners(&mut self) {
-        self.driver
+        self.protocol_driver
             .establish_owner(
                 OwnerAddress::new("lee@example.com"),
                 SetupSecret::new(SETUP_SECRET),
             )
             .unwrap();
 
-        let second = self.driver.establish_owner(
+        let second = self.protocol_driver.establish_owner(
             OwnerAddress::new("jo@example.com"),
             SetupSecret::new(SETUP_SECRET),
         );
 
         assert_eq!(second, Err(OwnerError::OwnerExists));
-        assert_eq!(self.driver.read_owner().email, "lee@example.com");
+        assert_eq!(self.protocol_driver.read_owner().email, "lee@example.com");
     }
 
     #[scenario]
     pub fn establish_owner_rejects_second_owner(&mut self) {
-        self.driver
+        self.protocol_driver
             .establish_owner(
                 OwnerAddress::new("lee@example.com"),
                 SetupSecret::new(SETUP_SECRET),
             )
             .unwrap();
 
-        let second = self.driver.establish_owner(
+        let second = self.protocol_driver.establish_owner(
             OwnerAddress::new("jo@example.com"),
             SetupSecret::new(SETUP_SECRET),
         );
 
         assert_eq!(second, Err(OwnerError::OwnerExists));
-        assert_eq!(self.driver.read_owner().email, "lee@example.com");
+        assert_eq!(self.protocol_driver.read_owner().email, "lee@example.com");
     }
 
     #[scenario]
     pub fn establish_owner_rejects_bad_secret(&mut self) {
-        let result = self.driver.establish_owner(
+        let result = self.protocol_driver.establish_owner(
             OwnerAddress::new("lee@example.com"),
             SetupSecret::new("wrong-secret"),
         );
@@ -749,7 +848,7 @@ where
 ```
 
 The full specification is in `tests/ownership_spec.rs`.
-For one test for each driver and scenario, see the [Rust example](examples/rust.md) and the [Python example](examples/python.md).
+For one test for each protocol driver and scenario, see the [Rust example](examples/rust.md) and the [Python example](examples/python.md).
 ````
 
 ## Common mistakes

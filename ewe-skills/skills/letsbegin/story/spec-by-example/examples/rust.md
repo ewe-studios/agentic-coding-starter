@@ -4,8 +4,8 @@ Use this shape for the executable specification in Rust.
 
 There are two modes:
 
-1. A plain driver. The spec holds the driver.
-2. A fixture. The fixture owns the driver and adds setup and shutdown.
+1. A plain protocol driver. The spec holds the protocol driver.
+2. A fixture. The fixture owns the protocol driver and adds setup and shutdown.
 
 ## Dependency
 
@@ -35,7 +35,7 @@ pub trait OwnerService {
 }
 ```
 
-## Mode 1: A plain driver
+## Mode 1: A plain protocol protocol_driver
 
 ### The specification
 
@@ -47,7 +47,7 @@ The struct holds any `D`. The impl adds the bound it needs.
 use ewe_specs::{specification, scenario};
 
 pub struct OwnershipSpec<D> {
-    driver: D,
+    protocol_driver: D,
 }
 
 #[specification(tests = ownership_spec_tests)]
@@ -55,26 +55,26 @@ impl<D> OwnershipSpec<D>
 where
     D: OwnerService,
 {
-    pub fn new(driver: D) -> Self {
-        Self { driver }
+    pub fn new(protocol_driver: D) -> Self {
+        Self { protocol_driver }
     }
 
     #[scenario]
     pub fn establish_owner_rejects_second_owner(&mut self) {
-        self.driver
+        self.protocol_protocol_driver
             .establish_owner(
                 OwnerAddress::new("lee@example.com"),
                 SetupSecret::new(SETUP_SECRET),
             )
             .unwrap();
 
-        let result = self.driver.establish_owner(
+        let result = self.protocol_driver.establish_owner(
             OwnerAddress::new("jo@example.com"),
             SetupSecret::new(SETUP_SECRET),
         );
 
         assert_eq!(result, Err(OwnerError::OwnerExists));
-        assert_eq!(self.driver.read_owner().email, "lee@example.com");
+        assert_eq!(self.protocol_driver.read_owner().email, "lee@example.com");
     }
 
     #[scenario]
@@ -108,25 +108,25 @@ where
 }
 
 macro_rules! ownership_spec_tests {
-    ($module:ident, $driver:ty, $make:expr) => {
+    ($module:ident, $protocol_driver:ty, $make:expr) => {
         mod $module {
             use super::*;
 
             #[test]
             fn establish_owner_rejects_second_owner() {
-                let mut spec = OwnershipSpec::<$driver>::new($make);
+                let mut spec = OwnershipSpec::<$protocol_driver>::new($make);
                 spec.establish_owner_rejects_second_owner();
             }
 
             #[test]
             fn establish_owner_rejects_bad_secret() {
-                let mut spec = OwnershipSpec::<$driver>::new($make);
+                let mut spec = OwnershipSpec::<$protocol_driver>::new($make);
                 spec.establish_owner_rejects_bad_secret();
             }
 
             #[test]
             fn ownership_never_has_two_owners() {
-                let mut spec = OwnershipSpec::<$driver>::new($make);
+                let mut spec = OwnershipSpec::<$protocol_driver>::new($make);
                 spec.ownership_never_has_two_owners();
             }
         }
@@ -143,12 +143,12 @@ ownership_spec_tests!(rpc, RpcOwnerDriver, RpcOwnerDriver::new(CHANNEL));
 ownership_spec_tests!(page, PageOwnerDriver, PageOwnerDriver::new(PAGE));
 ```
 
-`cargo test` runs 12 cases: 4 drivers × 3 scenarios.
-Each case creates a fresh driver.
+`cargo test` runs 12 cases: 4 protocol drivers × 3 scenarios.
+Each case creates a fresh protocol driver.
 
 ## Mode 2: A fixture
 
-A fixture owns the driver. It adds `setup` and `shutdown`.
+A fixture owns the protocol driver. It adds `setup` and `shutdown`.
 The `Fixture` trait has no bound. It does not know `OwnerService`.
 The spec adds the bound it needs.
 
@@ -158,10 +158,10 @@ The spec adds the bound it needs.
 
 ```rust
 pub trait Fixture {
-    type Driver;
+    type ProtocolDriver;
 
     fn setup() -> Self;
-    fn driver(&mut self) -> &mut Self::Driver;
+    fn protocol_driver(&mut self) -> &mut Self::ProtocolDriver;
     fn shutdown(self);
 }
 ```
@@ -173,20 +173,20 @@ use ewe_specs::Fixture;
 
 pub struct HttpFixture {
     ctx: Ctx,
-    driver: HttpOwnerDriver,
+    protocol_driver: HttpOwnerDriver,
 }
 
 impl Fixture for HttpFixture {
-    type Driver = HttpOwnerDriver;
+    type ProtocolDriver = HttpOwnerDriver;
 
     fn setup() -> Self {
         let ctx = Ctx::new();
-        let driver = HttpOwnerDriver::new(BASE_URL);
-        Self { ctx, driver }
+        let protocol_driver = HttpOwnerDriver::new(BASE_URL);
+        Self { ctx, protocol_driver }
     }
 
-    fn driver(&mut self) -> &mut Self::Driver {
-        &mut self.driver
+    fn protocol_driver(&mut self) -> &mut Self::ProtocolDriver {
+        &mut self.protocol_protocol_driver
     }
 
     fn shutdown(self) {
@@ -197,7 +197,7 @@ impl Fixture for HttpFixture {
 
 ### The specification
 
-The spec borrows the fixture. The impl adds `F::Driver: OwnerService`.
+The spec borrows the fixture. The impl adds `F::ProtocolDriver: OwnerService`.
 
 ```rust
 use ewe_specs::{specification, scenario, Fixture};
@@ -210,34 +210,34 @@ pub struct OwnershipSpec<'a, F: Fixture> {
 impl<'a, F> OwnershipSpec<'a, F>
 where
     F: Fixture,
-    F::Driver: OwnerService,
+    F::ProtocolDriver: OwnerService,
 {
     pub fn new(fixture: &'a mut F) -> Self {
         Self { fixture }
     }
 
-    fn driver(&mut self) -> &mut F::Driver {
-        self.fixture.driver()
+    fn protocol_driver(&mut self) -> &mut F::ProtocolDriver {
+        self.fixture.protocol_driver()
     }
 
     #[scenario]
     pub fn establish_owner_rejects_second_owner(&mut self) {
-        let driver = self.driver();
+        let protocol_driver = self.protocol_driver();
 
-        driver
+        protocol_driver
             .establish_owner(
                 OwnerAddress::new("lee@example.com"),
                 SetupSecret::new(SETUP_SECRET),
             )
             .unwrap();
 
-        let result = driver.establish_owner(
+        let result = protocol_driver.establish_owner(
             OwnerAddress::new("jo@example.com"),
             SetupSecret::new(SETUP_SECRET),
         );
 
         assert_eq!(result, Err(OwnerError::OwnerExists));
-        assert_eq!(driver.read_owner().email, "lee@example.com");
+        assert_eq!(protocol_driver.read_owner().email, "lee@example.com");
     }
 
     #[scenario]
@@ -262,7 +262,7 @@ The other scenarios follow the same shape.
 impl<'a, F> OwnershipSpec<'a, F>
 where
     F: Fixture,
-    F::Driver: OwnerService,
+    F::ProtocolDriver: OwnerService,
 {
     pub fn run(&mut self) {
         self.establish_owner_rejects_second_owner();
@@ -352,7 +352,7 @@ Each case calls `setup` before the scenario and `shutdown` after it.
 
 - `ewe_specs` provides `#[specification]`, `#[scenario]`, `Fixture`, and the generated test macro.
 - The `Fixture` trait has no bound. Any type can implement it.
-- The spec adds `F::Driver: OwnerService`. The fixture stays reusable.
-- Mode 1 holds the driver. Mode 2 borrows the fixture.
+- The spec adds `F::ProtocolDriver: OwnerService`. The fixture stays reusable.
+- Mode 1 holds the protocol driver. Mode 2 borrows the fixture.
 - `catch_unwind` runs `shutdown` on failure. `resume_unwind` keeps the failure visible.
 - The scenario methods are normal Rust. The editor type-checks them.

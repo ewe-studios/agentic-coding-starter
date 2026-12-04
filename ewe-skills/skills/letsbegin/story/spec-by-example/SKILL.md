@@ -56,8 +56,10 @@ The lock records the commit, the git blob, and the SHA-256 of each file. The
 check fails when a locked file changes, when a later commit touches it, or when
 the working tree differs.
 
-A wrong specification goes to the owner. Do not edit it to make the
-implementation pass.
+A wrong specification goes to the owner. Report that changing the acceptance
+test would be the only way to make the implementation pass. State that changing
+the acceptance test to make the implementation pass is a violation. Do not
+change it.
 
 ## The review law
 

@@ -146,7 +146,8 @@ Load [story/SKILL.md](story/SKILL.md). Follow it. Load [story/spec-by-example/SK
    - Create the feature checks in the story's `checks/` directory.
    - Give the worker the language implementation and test skills.
    - Run the feature checks through a fresh agent. Run the spec-lock check too.
-   - Fix every failure in the system. If a locked file is wrong, stop and ask the owner.
+   - Fix every failure in the system. Never change a locked file to make the implementation pass.
+   - If a locked specification cannot pass, stop. Report to the owner that changing the acceptance test would be the only way to make the implementation pass. The owner decides.
    - Rerun the check in a new fresh agent.
 5. After the last feature:
    - Run the story checks in numeric order.
@@ -169,8 +170,9 @@ blob, and the SHA-256 of each file.
 - The owner must identify the new behaviour or the correction and ask for the
   revision. Then relock and commit the revision.
 - Never relock a change that the owner did not ask for.
-- A specification that appears wrong goes back to the owner. Do not edit it to
-  make a check pass.
+- A specification that appears wrong goes back to the owner. Report that
+  changing the acceptance test would be the only way to make the implementation
+  pass. Do not change it.
 
 Run `checks/06-spec-lock/check.py check <repo> .workbenches/<name>/spec-lock.json`
 at every gate and before every commit that changes the system.
@@ -326,7 +328,7 @@ If a commit fails a hook or a check, fix the cause. Do not bypass the check.
 - A failed check goes back to the worker that owns the unit.
 - A missing prerequisite becomes its own task. Do not hide it in a story.
 - A decision that changes a settled record goes back to the owner. Update every affected record after agreement.
-- A failure of the spec-lock check goes back to the owner when the owner did not ask for the revision. Never edit a locked specification to make a check pass.
+- A spec-lock failure means an agent changed an agreed specification. The agent reports the change to the owner at once. It states that changing the acceptance test to make the implementation pass is a violation. Never edit a locked specification to make a check pass.
 - A bug found outside the unit becomes a GitHub issue with a severity. Do not expand the unit silently.
 
 ## 15. Future

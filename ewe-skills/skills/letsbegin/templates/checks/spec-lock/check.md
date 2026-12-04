@@ -76,8 +76,12 @@ Use `--commit <sha>` with `lock` when the agreed files are not at `HEAD`.
 - `missing in the working tree` or `not tracked by git`: restore the file.
 - `uncommitted change`: commit the agreed file before you lock it.
 
-A failure is never a reason to edit the locked file. A wrong specification goes
-to the owner. The owner decides whether to correct it.
+A failure is never a reason to edit the locked file. Report to the owner that
+the implementation cannot meet the agreed specification and that changing the
+acceptance test would be the only way to make it pass. State that changing the
+acceptance test to make the implementation pass is a violation. The owner
+decides whether to correct the specification. Do not change the test to make
+the implementation pass.
 
 ## Evidence for the fresh agent
 

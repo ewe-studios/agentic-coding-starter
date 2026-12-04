@@ -39,7 +39,8 @@ them.
 Only the owner can revise a story, an example, or a scenario. The owner must
 identify the new behaviour or the correction and ask for the revision. Never
 revise the specification on your own. If it is wrong, stop and report it to the
-coordinator.
+coordinator. State that changing the acceptance test would be the only way to
+make the implementation pass, and that doing so is a violation.
 
 The [spec-lock check](../templates/checks/spec-lock/check.md) records the agreed
 files and proves that they did not change.

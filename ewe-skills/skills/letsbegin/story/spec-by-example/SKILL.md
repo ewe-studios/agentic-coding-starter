@@ -878,7 +878,13 @@ The deterministic checks run first. The agentic checks run last.
 **Formal proof.** Answer this question for the feature: can Lean or Bend prove a law? Record the tool, the law, and the result. If neither applies, state why.
 For example: Not applicable. We assessed Lean and Bend. The laws are access rules that the executable specification checks.
 
-**Protocol driver checks.** The service trait is the production contract. The protocol trait in `tests/protocol_drivers/` extends it with the state that the specification observes. The specification binds to the protocol trait.
+**Protocol driver checks.** These are three different things:
+
+- `OwnerService` is the production contract. The production implementation implements it.
+- `OwnerProtocol` is the test seam in `tests/protocol_drivers/`. It extends `OwnerService` with the state that the specification observes.
+- `HttpOwnerDriver`, `RpcOwnerDriver`, and `PageOwnerDriver` are protocol drivers. They drive the system under test. Each implements `OwnerProtocol`, so it also implements `OwnerService`.
+
+The specification binds to `OwnerProtocol`. It never binds to `OwnerService` or to a driver type.
 For example, the `Establish the platform owner` feature has these interfaces:
 
 ```rust
@@ -904,8 +910,8 @@ pub trait OwnerProtocol: OwnerService {
 ```
 
 The `Ownership` service implements `OwnerService`.
-`HttpOwnerProtocolDriver`, `RpcOwnerProtocolDriver`, and `PageOwnerProtocolDriver` implement `OwnerProtocol`.
-The executable specification uses any implementation.
+The three drivers implement `OwnerProtocol`.
+The executable specification uses any driver.
 See the [Rust example](examples/rust.md) and the [Python example](examples/python.md) for the code.
 
 **Stack checks.** The stack check runs format, lint, tests, and the feature sweep. The exact commands are in the check's `check.md`.

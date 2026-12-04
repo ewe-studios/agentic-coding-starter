@@ -45,6 +45,8 @@ CI_PATTERN = re.compile(
 
 SKIP_DIRECTORIES = {
     ".git",
+    ".agents",
+    ".workbenches",
     "target",
     "node_modules",
     "vendor",

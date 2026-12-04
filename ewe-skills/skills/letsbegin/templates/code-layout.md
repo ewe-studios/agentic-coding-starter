@@ -25,7 +25,7 @@ no protocol trait, no protocol driver, no DSL, and no test values.
 Put the protocol trait and each protocol driver in `tests/protocol_drivers/`, one file per protocol.
 The spec and its DSL stay in `tests/`.
 
-Show the code in three blocks. Label each block with its path.
+Show the code in four blocks. Label each block with its path.
 
 ### `src/`
 
@@ -37,6 +37,12 @@ Show the code in three blocks. Label each block with its path.
 
 ```rust
 // The protocol trait and one file per protocol driver.
+```
+
+### `tests/stubs/`
+
+```rust
+// One stub for each external-system port. It records requests and returns the programmed response.
 ```
 
 ### `tests/`

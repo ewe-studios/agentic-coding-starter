@@ -153,6 +153,8 @@ Write:
 
 1. **Inside**: the entities that the feature owns.
 2. **Outside**: the things that the feature uses and does not own. Name the owner of each one.
+   For each outside system, define a port trait in `src/` and a stub in `tests/stubs/`.
+   The stub records requests and returns the programmed response.
 3. **One writer for each piece of data.** For each entity, name the one module that can change it. Other code reads a view or calls a verb.
 4. **The words**: one word for one thing. The code uses the same words. If two scopes use one word for two things, say so.
 
@@ -588,17 +590,17 @@ The `## Examples` section is the discussion record for the review law. Write it 
 ## Context
 
 The marketplace is the platform in this example. The platform owner runs the marketplace and grants access to market providers.
-A market provider can register and create a market. The provider signs in to perform actions on their own shop.
-The marketplace checks whether the provider may perform each requested action. Access to one shop gives no access to another shop's information.
+A market provider can register and create a market. The provider signs in to perform actions on their own tenant.
+The marketplace checks whether the provider may perform each requested action. Access to one tenant gives no access to another tenant's information.
 
 ## Owner's outcome
 
 As the person who sets up the marketplace, I want to become its sole owner.
-I can then manage the marketplace before any shop exists. The platform calls this owner the SuperAdmin.
+I can then manage the marketplace before any tenant exists. The platform calls this owner the SuperAdmin.
 
 ## Start
 
-The new platform is available. It has no owner and no shops.
+The new platform is available. It has no owner and no tenants.
 I have the setup secret and control the email address configured for the owner.
 
 ## Behaviours
@@ -667,7 +669,7 @@ Name the aggregate that works across several entities.
 ## End
 
 The platform establishes my ownership and closes first-time setup together.
-I can manage the platform without a shop account. The platform still has no shops.
+I can manage the platform without a tenant account. The platform still has no tenants.
 
 ## Checks
 
@@ -714,72 +716,74 @@ Use this template.
 ## Context
 
 The platform in this example is the marketplace. Its owner runs the marketplace and grants access to market providers.
-A provider can register and create a market. Each shop keeps its own information.
+A provider can register and create a market. Each tenant keeps its own information.
 
 ## Scenarios
 
 ```gherkin
 Feature: Establish the platform owner
 
-  Rule: Only one person can become the platform owner
+  Rule: The correct secret starts setup for the configured mailbox
 
-    Scenario: I become the sole platform owner
-      Given the new platform is available and has no owner
-      And I am signed in to the platform
-      When I supply the correct setup secret
-      And I complete verification at the configured owner's email address
-      Then I become the sole platform owner
+    Scenario: Correct secret starts mailbox verification
+      Given the platform is ready and has no owner
+      And I am signed in with the configured owner address
+      When I start setup with the correct secret
+      Then my setup enters mailbox verification at the address I entered
 
-    Scenario: First-time setup closes after I become the owner
-      Given the new platform is available and has no owner
-      And I am signed in and have met the setup requirements
-      When I establish ownership
-      Then first-time setup closes
+  Rule: Mailbox proof establishes and links sole ownership in one operation
 
-    Scenario: I use the platform administration app before any shop exists
-      Given I am the sole platform owner
-      And there are no shops
-      When I open the platform administration app
-      Then I can manage the platform
+    Scenario: Verified deployer becomes owner before any tenant exists
+      Given the platform is ready with no owner or tenant
+      And I am signed in and hold the token for my eligible setup
+      When I claim ownership with that token
+      Then setup grants me sole platform administration authority and closes while the platform has zero tenants
 
-    Scenario: Ownership creates no shops
-      Given the new platform is available and has no owner
-      When I establish ownership
-      Then there are still no shops
+  Rule: An incorrect secret cannot start setup
 
-    Scenario: I supply an incorrect setup secret
-      Given the new platform is available and has no owner
-      And I sign in to the platform
-      When I supply an incorrect setup secret
-      Then I do not gain owner authority
-      And first-time setup remains open
+    Scenario: Incorrect secret leaves setup open
+      Given the platform is ready and has no owner
+      And I am signed in
+      When I start setup with an incorrect secret
+      Then the platform rejects setup and preserves the open ownership state
 
-    Scenario: I do not complete verification at the owner's email address
-      Given the new platform is available and has no owner
-      And I sign in to the platform
-      And I supply the correct setup secret
-      When I leave verification at the configured owner's email address incomplete
-      Then I do not gain owner authority
-      And first-time setup remains open
+  Rule: Incomplete mailbox verification grants no owner authority
 
-    Scenario: I try first-time setup after the platform establishes its owner
-      Given the platform has an owner
-      When I try to start first-time setup
-      Then I cannot start first-time setup
-      And the existing owner keeps sole owner authority
+    Scenario: Incomplete verification leaves setup open
+      Given the platform is ready and I am signed in and hold the token for my eligible setup
+      When I check ownership before completing verification
+      Then the platform still has open setup and no owner
 
-    Scenario: I try first-time setup while the platform is unavailable
-      Given the platform cannot confirm whether it has an owner
-      When I try to start first-time setup
-      Then I cannot start first-time setup
-      And I gain no owner authority
+  Rule: Establishing an owner permanently closes first-time setup for that instance
 
-    Scenario: Two people try to finish first-time setup together
-      Given the platform has no owner
-      And two people have each met the setup requirements
-      When both try to claim ownership at the same time
-      Then only one person becomes the owner
-      And first-time setup closes
+    Scenario: Existing owner blocks first-time setup
+      Given Lee is the owner of the platform
+      And Jo is signed in
+      When Jo starts setup with the correct secret
+      Then the platform rejects setup and preserves Lee's sole ownership
+
+  Rule: An unknown ownership state cannot open setup
+
+    Scenario: Unconfirmed ownership blocks first-time setup
+      Given the platform is ready to receive requests and Jo is signed in
+      And the platform cannot confirm whether the instance already has an owner
+      When Jo starts setup with the correct secret
+      Then the platform rejects setup without granting Jo owner authority
+
+  Rule: Concurrent claims compete for one owner record
+
+    Scenario: Concurrent claims establish one owner
+      Given the platform is ready and has no owner
+      And Lee and Jo each hold the token for their eligible setup
+      When Lee and Jo claim ownership together
+      Then one claim succeeds and the other fails with setup closed under the sole winner
+
+  Rule: First-time setup uses a startup-only secret
+
+    Scenario: Setup stores no deployer secret or used flag
+      Given the platform is ready and I am signed in and hold the token for my eligible setup
+      When I complete first-time setup
+      Then stored ownership contains neither the setup secret, its hash, or a separate used flag
 ```
 
 ## Verbs (actions)
@@ -800,8 +804,8 @@ The scope and edges of this feature. It shows what the feature owns and what it 
 
 **Outside:**
 
-- the email sender, owned by the notification feature
-- the sign-in session, owned by the session feature
+- the email sender, owned by the notification feature. It has a port trait in `src/` and a stub in `tests/stubs/`.
+- the sign-in session, owned by the session feature. It has a port trait in `src/` and a stub in `tests/stubs/`.
 
 **One writer:** `Ownership` is the only module that changes `Owner`. Other code reads `OwnerView` or calls a verb.
 

@@ -209,6 +209,7 @@ Rules:
   The test or the DSL chooses the concrete value.
   Use a literal when the literal is the behaviour: a boundary (`exit 7`, `4096 bytes`), a format rule, or the exact case.
 - Do not name the interface. Say "enters the email address", not "types into the email field".
+- Every step does something. A step that makes a claim asserts it. Do not write an empty step.
 - Use `Background:` for the steps that every scenario needs. Do not write `Context:` inside Gherkin.
 - Check the outcome of the call, not only the end state. A rejection that returns quietly is not a rejection.
 - Write one scenario for each failing behaviour.
@@ -280,6 +281,9 @@ Use "I" for one actor. Name the actors when two people interact.
 
 The scenario reads as the Gherkin. The DSL holds the business words. It calls a protocol driver that adapts to the system under test.
 The DSL holds the state that the `When` produces. The `Then` asserts on that state. The `Then` does not repeat the action.
+
+Every DSL method does something. A `given_` method asserts the context. A `when_` method performs the action and captures its result.
+A `then_` method asserts the observation. Do not write an empty method: an empty step is a claim with no assertion.
 
 ### Local DSL (preferred)
 

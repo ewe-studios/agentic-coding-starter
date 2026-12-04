@@ -321,6 +321,68 @@ Rule: The correct secret starts setup for the configured mailbox
 The test or the DSL chooses `owner@example.com` and the secret. The scenario names only their roles.
 Use "I" for one actor. Name the actors when two people interact.
 
+## Isolation
+
+Each test creates its own data. It does not share writable data with another test.
+The DSL aliases each value. An alias is unique in the run. The same test must pass twice against the same system. Tests must pass in parallel.
+
+The scenario names the role. The DSL maps the role to an alias:
+
+```rust
+pub struct OwnershipDsl<'a, D> {
+    protocol_driver: &'a mut D,
+    alias: Alias,
+    owner: Option<OwnerAddress>,
+}
+
+impl<'a, D: OwnershipProtocol> OwnershipDsl<'a, D> {
+    fn new(protocol_driver: &'a mut D) -> Self {
+        Self {
+            protocol_driver,
+            alias: Alias::new("owner"),
+            owner: None,
+        }
+    }
+
+    fn owner_address(&mut self) -> OwnerAddress {
+        self.owner
+            .get_or_insert_with(|| OwnerAddress::new(self.alias.email("example.test")))
+            .clone()
+    }
+}
+```
+
+`Alias` creates a unique value for each run, such as `owner-4f2a@example.test`.
+Use a fixed literal only when the literal is the behaviour: a boundary, a format rule, or the exact case.
+Do not clean up after a test. The next run uses fresh aliases.
+
+The isolation entity is the natural thing the test owns: a new tenant, a new account, a new platform.
+State it in the feature `## Scope` section.
+
+## Stubs
+
+An external system sits outside the system under test. The feature uses a port trait for it.
+The test supplies a stub. The stub holds the programmed response and records what the system sent.
+
+```rust
+pub trait MailSender {
+    fn send(&mut self, mail: Mail);
+}
+
+pub struct MailStub {
+    sent: Vec<Mail>,
+}
+
+impl MailSender for MailStub {
+    fn send(&mut self, mail: Mail) {
+        self.sent.push(mail);
+    }
+}
+```
+
+The DSL pre-programs the response before the action. The stub answers from that response.
+A stub is a translator, not a simulation of the external system.
+
 ## Scenario DSL
 
 The scenario reads as the Gherkin. The DSL holds the business words. It calls the protocol driver,
@@ -335,9 +397,33 @@ The story spec is generic over the protocol trait. The protocol driver implement
 and the protocol state. A spec over the service trait alone is a unit or integration test, not a
 story spec.
 
-### Local DSL (preferred)
+### Shared steps (default)
 
-Define the DSL beside the scenario. Rust items are visible in the whole block, so the struct and the `impl` can sit below the calls.
+Share the steps by default. Put a step that two or more scenarios use in one place.
+The step does one thing and asserts its result. It can be a module-level function or a shared DSL struct.
+
+```rust
+fn assert_signed_in<D: OwnershipProtocol>(driver: &D, actor: Actor) {
+    assert!(driver.is_signed_in(actor));
+}
+
+fn pending_setup<D: OwnershipProtocol>(
+    driver: &mut D,
+    actor: Actor,
+    secret: &str,
+) -> SetupStarted {
+    driver
+        .start_setup(actor.user_id(), secret)
+        .expect("the setup starts")
+}
+```
+
+### Scenario local DSL
+
+Keep a local DSL when it makes the scenario easy to read. The local DSL shows the steps for this
+scenario. It holds the state that the steps produce. It calls the shared steps. A step that only
+this scenario uses may call the protocol driver directly.
+The scenario calls the shared steps and the local DSL. It never calls the protocol driver directly.
 
 ```rust
 #[scenario]
@@ -350,52 +436,77 @@ pub fn correct_secret_starts_mailbox_verification(&mut self) {
 
     struct MailboxDsl<'a, D> {
         protocol_driver: &'a mut D,
-        email: EmailAddress,
-        secret: String,
-        mail: Option<Mail>,
+        address: &'static str,
+        secret: &'static str,
+        setup: Option<SetupStarted>,
     }
 
     impl<'a, D: OwnershipProtocol> MailboxDsl<'a, D> {
         fn new(protocol_driver: &'a mut D) -> Self {
             Self {
                 protocol_driver,
-                email: EmailAddress::new("owner@example.com"),
-                secret: "test-setup-secret".to_owned(),
-                mail: None,
+                address: OWNER_ADDRESS,
+                secret: SETUP_SECRET,
+                setup: None,
             }
         }
 
+        fn given_the_platform_is_ready_and_has_no_owner(&mut self) {
+            platform_is_ready_and_has_no_owner(self.protocol_driver);
+        }
+
         fn and_i_am_signed_in_with_the_configured_owner_address(&mut self) {
-            assert!(self.protocol_driver.is_signed_in(Actor::Me));
+            assert_signed_in(self.protocol_driver, Actor::Lee);
         }
 
         fn when_i_start_setup_with_the_correct_secret(&mut self) {
-            assert!(self.protocol_driver.start_setup(Actor::Me, &self.secret));
-            self.mail = self.protocol_driver.mail_for(Actor::Me);
+            self.setup = Some(pending_setup(
+                self.protocol_driver,
+                Actor::Lee,
+                self.secret,
+            ));
         }
 
         fn then_my_setup_enters_mailbox_verification_at_the_address_i_entered(&mut self) {
-            let mail = self.mail.as_ref().expect("the setup sent a message");
-            assert_eq!(mail.recipient, self.email);
+            let setup = self.setup.as_ref().expect("the setup started");
+            assert_eq!(setup.recipient, self.address);
         }
     }
 }
 ```
 
 The local struct declares its own generics. It cannot capture the outer function's type parameters implicitly.
-A local DSL is compiled once for each scenario. Use it for a one-off scenario.
-
-### Shared DSL
-
-Move the same struct and `impl` to the module level. Use it when several scenarios share the steps.
-The scenario body stays the same.
 
 ### Spec methods
 
 Add the steps to the spec impl. The scenario calls `self.given_...()`, `self.when_...()`, and `self.then_...()`.
-This is the smallest change. The cost is that the spec holds both the scenarios and the steps.
+Use this only for a small spec.
 
-Use the local DSL by default. Use the shared DSL when the steps repeat. Use the spec methods only for a small spec.
+A step used by a second scenario moves to the shared steps. Do not copy a step.
+
+### Protocol driver contract
+
+Each step is atomic. If the step returns, it happened. If it cannot complete, it fails with a
+domain-level error message.
+
+Wait for the concluding event:
+
+- If the system gives a future or a stream, await it inside a timeout.
+- If the system gives an event, listen for it inside a timeout.
+- If the system gives only state, poll the state inside a timeout.
+
+Never sleep. The timeout is a field on the driver with a documented default. It is not a constant
+in the step.
+
+```rust
+async fn await_mail_for(&mut self, actor: Actor) -> Result<Mail, DriverError> {
+    timeout(self.timeout, self.mail_for(actor))
+        .await
+        .map_err(|_| DriverError::Timeout)?
+}
+```
+
+The driver waits for the concluding event, not for the send.
 
 ### Executable specification checks
 
@@ -591,6 +702,10 @@ Each feature document has these sections, in this order.
 State each check exactly. Do not write guidance in the feature.
 For each check, give the setup, the action, and the expected observation.
 
+The durable specification is the Context, the Scenarios, the Laws, and the Invariants.
+The code listing shows how the scenarios run. It is supporting evidence, not the specification.
+When the implementation changes, the scenarios and laws stay true.
+
 Use this template.
 
 ````markdown
@@ -608,16 +723,29 @@ Feature: Establish the platform owner
 
   Rule: Only one person can become the platform owner
 
-    Scenario: I establish ownership before any shop exists
+    Scenario: I become the sole platform owner
       Given the new platform is available and has no owner
-      And there are no shops
-      When I sign in to the platform
-      And I supply the correct setup secret
+      And I am signed in to the platform
+      When I supply the correct setup secret
       And I complete verification at the configured owner's email address
       Then I become the sole platform owner
-      And first-time setup closes
-      And I can use the platform administration app
-      And there are still no shops
+
+    Scenario: First-time setup closes after I become the owner
+      Given the new platform is available and has no owner
+      And I am signed in and have met the setup requirements
+      When I establish ownership
+      Then first-time setup closes
+
+    Scenario: I use the platform administration app before any shop exists
+      Given I am the sole platform owner
+      And there are no shops
+      When I open the platform administration app
+      Then I can manage the platform
+
+    Scenario: Ownership creates no shops
+      Given the new platform is available and has no owner
+      When I establish ownership
+      Then there are still no shops
 
     Scenario: I supply an incorrect setup secret
       Given the new platform is available and has no owner

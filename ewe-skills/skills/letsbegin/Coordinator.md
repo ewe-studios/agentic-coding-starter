@@ -48,6 +48,8 @@ If the workbench does not exist, create it:
    - `templates/checks/placement/` to `checks/05-placement/`
    - `templates/checks/spec-lock/` to `checks/06-spec-lock/`
    - `templates/checks/mutation/` to `checks/07-mutation/`
+   - `templates/checks/determinism/` to `checks/08-determinism/`
+   - `templates/checks/releasability/` to `checks/09-releasability/`
 6. Create the first task from `templates/task.md`:
    - `tasks/01-map-the-feature-matrix/task.md`, for a Rust repository.
    - `tasks/01-map-the-checks/task.md`, for another stack.
@@ -151,7 +153,9 @@ Load [story/SKILL.md](story/SKILL.md). Follow it. Load [story/spec-by-example/SK
    - If a locked specification cannot pass, stop. Report to the owner that changing the acceptance test would be the only way to make the implementation pass. The owner decides.
    - Rerun the check in a new fresh agent.
    - Run the mutation check through a fresh agent. It lists every production operation, changes one at a time, and proves that the locked specification kills each change. A surviving change is a failure. Report it to the owner. Never change the locked specification.
+   - Run the determinism check through a fresh agent. The specification passes twice and in parallel. No test sleeps.
 5. After the last feature:
+   - Run the releasability check through a fresh agent. It fails on skipped tests, test filters, and `continue-on-error`.
    - Run the story checks in numeric order.
    - Record the result in `progress.md`.
    - Append each lasting finding to `learnings.md`.

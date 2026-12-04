@@ -247,6 +247,7 @@ Scenario: An authorized user gets access to their accounts
 - A type admits only the values the scenario allows. A required value is not `Option`.
 - Assess Lean and Bend for each feature. The assessment is required. Record the decision and the reason.
 - Run `cargo hack --feature-powerset` locally before you push. CI runs it as a backstop.
+- List the feature groups that must not be enabled together. Pass them to `cargo hack`.
 - Work from the outside in. Start with the behaviour the user needs to reach the goal.
 - A specification tests each behaviour clearly, not every variation. Use unit tests and integration tests for the larger variation checks from test-driven development (TDD).
 - State the user need, the business action, and one observable outcome.
